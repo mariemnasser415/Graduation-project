@@ -114,8 +114,8 @@ function PartyInfoPage() {
       localStorage.setItem('contractParties', JSON.stringify(contractParties))
       localStorage.removeItem('contractPartiesDraft')
 
-      addNotification('تم حفظ بيانات طرفي العقد بنجاح.')
-      navigate('/analyze')
+     addNotification('تم حفظ بيانات طرفي العقد بنجاح.')
+     navigate('/contract-clauses')
     } catch {
       setError('تعذر حفظ البيانات. حاولي مرة أخرى.')
     }

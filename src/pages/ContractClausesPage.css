@@ -1,0 +1,81 @@
+.contract-type-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid #e1e6ef;
+  border-radius: 10px;
+  background: #f7f9fc;
+}
+
+.contract-type-summary span {
+  color: #687386;
+  font-size: 14px;
+}
+
+.contract-type-summary strong {
+  color: #263b68;
+  font-size: 15px;
+}
+
+.clauses-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.clauses-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.clauses-section-title {
+  color: #263b68;
+  font-size: 19px;
+  font-weight: 700;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e3e7ee;
+  margin: 0;
+}
+
+.clauses-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.clauses-fields-grid .tenant-field:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.clauses-legal-note {
+  padding: 15px;
+  background: #fff8e8;
+  border: 1px solid #f0dfb4;
+  border-radius: 9px;
+  color: #72551d;
+  line-height: 1.8;
+  font-size: 13px;
+}
+
+.clauses-legal-note p {
+  margin: 5px 0 0;
+}
+
+@media (max-width: 600px) {
+  .clauses-fields-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .clauses-fields-grid .tenant-field:has(textarea) {
+    grid-column: auto;
+  }
+
+  .contract-type-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
