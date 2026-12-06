@@ -181,6 +181,10 @@ html[lang='en'] .app-page {
   font-family: Arial, 'Segoe UI', sans-serif;
 }
 
+html[lang='en'] body {
+  font-family: Arial, 'Segoe UI', sans-serif;
+}
+
 html[lang='en'] [dir='rtl'] {
   direction: ltr;
   text-align: start;

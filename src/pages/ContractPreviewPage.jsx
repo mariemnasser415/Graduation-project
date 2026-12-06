@@ -159,24 +159,34 @@ function formatEnglishLabel(key) {
     .replace(/^./, (character) => character.toUpperCase());
 }
 
-function formatValue(value) {
+const englishSavedOptions = {
+  'سكن خاص': 'Private residence', 'سكن عائلي': 'Family residence', 'غرض آخر': 'Other purpose',
+  'شهريًا': 'Monthly', 'كل ثلاثة أشهر': 'Every three months', 'نصف سنوي': 'Twice a year', 'سنويًا': 'Annually',
+  'حسب اتفاق الطرفين': 'As agreed by the parties', 'حسب الاتفاق': 'As agreed', 'أسبوعيًا': 'Weekly', 'يوميًا': 'Daily',
+  'نقدًا بإيصال': 'Cash with receipt', 'نقدًا': 'Cash', 'تحويل بنكي': 'Bank transfer', 'محفظة إلكترونية': 'Digital wallet',
+  'طريقة أخرى': 'Other method', 'أخرى': 'Other', 'دفعة واحدة': 'One payment', 'دفعات': 'Installments',
+  'بعد التسليم': 'After delivery', 'حسب مراحل التنفيذ': 'By delivery milestones', 'محدد المدة': 'Fixed term',
+  'غير محدد المدة': 'Open-ended', 'ذكر': 'Male', 'أنثى': 'Female', 'أفضل عدم التحديد': 'Prefer not to say',
+};
+
+function formatValue(value, isEnglish) {
   if (value === null || value === undefined || value === '') {
     return '—';
   }
 
   if (typeof value === 'boolean') {
-    return value ? 'نعم' : 'لا';
+    return isEnglish ? (value ? 'Yes' : 'No') : (value ? 'نعم' : 'لا');
   }
 
   if (Array.isArray(value)) {
-    return value.join('، ');
+    return value.map((item) => isEnglish ? englishSavedOptions[item] || item : item).join(isEnglish ? ', ' : '، ');
   }
 
   if (typeof value === 'object') {
     return JSON.stringify(value);
   }
 
-  return String(value);
+  return isEnglish ? englishSavedOptions[String(value)] || String(value) : String(value);
 }
 
 function PartySection({ title, party, isEnglish }) {
@@ -190,7 +200,7 @@ function PartySection({ title, party, isEnglish }) {
         {Object.entries(party).map(([key, value]) => (
           <div className="preview-field" key={key}>
             <span>{isEnglish ? englishPartyFieldLabels[key] || formatEnglishLabel(key) : partyFieldLabels[key] || formatLabel(key)}</span>
-            <p>{formatValue(value)}</p>
+            <p>{formatValue(value, isEnglish)}</p>
           </div>
         ))}
       </div>
@@ -297,7 +307,7 @@ function ContractPreviewPage() {
                 {clauseEntries.map(([key, value]) => (
                   <div className="preview-field" key={key}>
                     <span>{isEnglish ? formatEnglishLabel(key) : fieldLabels[key] || formatLabel(key)}</span>
-                    <p>{formatValue(value)}</p>
+                    <p>{formatValue(value, isEnglish)}</p>
                   </div>
                 ))}
               </div>
