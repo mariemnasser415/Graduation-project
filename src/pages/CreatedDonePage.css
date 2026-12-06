@@ -25,6 +25,8 @@
 }
 
 .success-icon {
+  position: relative;
+  isolation: isolate;
   width: 75px;
   height: 75px;
   margin: 0 auto 22px;
@@ -38,6 +40,35 @@
   font-size: 42px;
   font-weight: bold;
   box-shadow: 0 7px 16px rgb(78 57 26 / 22%);
+  animation: success-mark-pop 520ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.success-icon::after {
+  position: absolute;
+  z-index: -1;
+  inset: -9px;
+  border: 1px solid rgb(185 154 90 / 45%);
+  border-radius: inherit;
+  content: '';
+  animation: success-halo 1.5s 180ms ease-out both;
+}
+
+@keyframes success-mark-pop {
+  0% { opacity: 0; transform: scale(.62) rotate(-12deg); }
+  70% { opacity: 1; transform: scale(1.1) rotate(3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes success-halo {
+  0% { opacity: .7; transform: scale(.8); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-icon,
+  .success-icon::after {
+    animation: none;
+  }
 }
 
 .success-card h1 {
@@ -50,6 +81,57 @@
   margin-bottom: 28px;
   color: #75664f;
   line-height: 1.9;
+}
+
+.contract-timeline {
+  display: grid;
+  gap: 0;
+  max-width: 360px;
+  margin: 0 auto 22px;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+
+.contract-timeline-step {
+  position: relative;
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 11px;
+  color: #493719;
+  font-size: 14px;
+  opacity: 0;
+  animation: timeline-step-in 360ms var(--timeline-delay) cubic-bezier(.2, .8, .2, 1) forwards;
+}
+
+.contract-timeline-step:not(:last-child)::before {
+  position: absolute;
+  inset-block-start: 29px;
+  inset-inline-start: 13px;
+  width: 2px;
+  height: 22px;
+  background: linear-gradient(#b8975a, #e9deca);
+  content: '';
+}
+
+.contract-timeline-dot {
+  z-index: 1;
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  border: 1px solid #95723a;
+  border-radius: 50%;
+  background: #70521f;
+  color: white;
+  font-size: 12px;
+}
+
+@keyframes timeline-step-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .success-card .contract-primary-btn,
@@ -99,5 +181,12 @@
   .success-card {
     padding: 35px 22px;
     border-radius: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contract-timeline-step {
+    opacity: 1;
+    animation: none;
   }
 }

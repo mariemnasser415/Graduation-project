@@ -4,6 +4,8 @@ import { authService } from '../Services/authservice'
 import { addNotification } from '../Services/notifications'
 import { validatePassword, validateConfirm } from '../Services/validators'
 import { useLanguage } from '../LanguageContext'
+import AuthBrand from '../components/AuthBrand'
+import PasswordInput from '../components/PasswordInput'
 import './Common.css'
 import './ResetPasswordPage.css'
 
@@ -55,6 +57,7 @@ function ResetPasswordPage() {
   return (
     <div className="app-page reset-screen" dir={en ? 'ltr' : 'rtl'}>
       <form className="app-container" onSubmit={handleSubmit} noValidate>
+        <AuthBrand />
         <div className="app-header">
           <button
             type="button"
@@ -94,11 +97,9 @@ function ResetPasswordPage() {
 
         <div className={`field${errors.password ? ' has-error' : ''}`}>
           <label htmlFor="password">{en ? 'New password' : 'كلمة السر الجديدة'}</label>
-          <input
+          <PasswordInput
             id="password"
             className="input"
-            type="password"
-            dir="ltr"
             autoComplete="new-password"
             value={password}
             onChange={(e) => {
@@ -106,6 +107,7 @@ function ResetPasswordPage() {
               setErrors({})
             }}
             disabled={loading}
+            showStrength
           />
           {errors.password && (
             <p className="field-error">{errors.password}</p>
@@ -114,11 +116,9 @@ function ResetPasswordPage() {
 
         <div className={`field${errors.confirm ? ' has-error' : ''}`}>
           <label htmlFor="confirm">{en ? 'Confirm password' : 'تأكيد كلمة السر'}</label>
-          <input
+          <PasswordInput
             id="confirm"
             className="input"
-            type="password"
-            dir="ltr"
             autoComplete="new-password"
             value={confirm}
             onChange={(e) => {
@@ -127,6 +127,13 @@ function ResetPasswordPage() {
             }}
             disabled={loading}
           />
+          {confirm && !errors.confirm && (
+            <p className={`password-match ${password === confirm ? 'is-match' : 'is-mismatch'}`} aria-live="polite">
+              {password === confirm
+                ? (en ? '✓ Passwords match' : '✓ كلمتا السر متطابقتان')
+                : (en ? 'Passwords do not match yet' : 'كلمتا السر غير متطابقتين بعد')}
+            </p>
+          )}
           {errors.confirm && (
             <p className="field-error">{errors.confirm}</p>
           )}
@@ -134,7 +141,7 @@ function ResetPasswordPage() {
 
         <button
           type="submit"
-          className="btn btn-primary reset-submit"
+          className={`btn btn-primary reset-submit${loading ? ' is-loading' : ''}`}
           disabled={loading}
         >
           {loading ? (en ? 'Saving...' : 'جاري الحفظ...') : (en ? 'Save password' : 'حفظ كلمة السر')}

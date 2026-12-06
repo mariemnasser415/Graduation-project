@@ -3,6 +3,7 @@ import { addNotification } from '../Services/notifications'
 import { useLanguage } from '../LanguageContext'
 import './ChatPage.css'
 import ErrorMessage from '../components/ErrorMessage'
+import SkeletonLoader from '../components/SkeletonLoader'
 
 const suggestions = [
   'هل يجوز رفع الإيجار؟',
@@ -473,11 +474,18 @@ function ChatPage() {
             </div>
           ))}
 
-          {loading && <div className="bubble bubble-bot">{en ? 'Typing...' : 'جارٍ الكتابة...'}</div>}
+          {loading && (
+            <SkeletonLoader
+              variant="response"
+              rows={1}
+              label={en ? 'Preparing a response' : 'جارٍ تجهيز الرد'}
+            />
+          )}
 
           {error && (
             <ErrorMessage
               message={error}
+              retryLabel={en ? 'Try again' : 'إعادة المحاولة'}
               onRetry={() => setError(null)}
             />
           )}

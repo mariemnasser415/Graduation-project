@@ -171,16 +171,52 @@
 }
 
 .score-circle {
+  position: relative;
   display: grid;
   width: 76px;
   height: 76px;
   flex: 0 0 76px;
   place-items: center;
-  border: 8px solid #e5c991;
   border-radius: 50%;
   color: var(--results-brown);
   font-size: 21px;
   font-weight: 800;
+}
+
+.score-circle > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.score-ring-track,
+.score-ring-value {
+  fill: none;
+  stroke-width: 8;
+}
+
+.score-ring-track {
+  stroke: #eee7da;
+}
+
+.score-ring-value {
+  stroke: #bf9141;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: score-ring-fill 1050ms cubic-bezier(.2, .8, .2, 1) 120ms forwards;
+}
+
+.score-circle > span {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes score-ring-fill {
+  to { stroke-dashoffset: var(--risk-ring-offset); }
 }
 
 .score-content p {
@@ -212,6 +248,77 @@
 
 .high-dot { background: #b84b3f; }
 .medium-dot { background: #d49a35; }
+.low-dot { background: #4d8b61; }
+
+.risk-distribution {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #f0ece6;
+}
+
+.risk-distribution-heading,
+.risk-distribution-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.risk-distribution-heading strong {
+  color: #55452c;
+  font-size: 12px;
+}
+
+.risk-distribution-heading > span {
+  color: var(--results-muted);
+  font-size: 11px;
+}
+
+.risk-distribution-bar {
+  display: flex;
+  height: 9px;
+  overflow: hidden;
+  gap: 2px;
+  margin: 10px 0;
+  border-radius: 99px;
+  background: #eee7da;
+}
+
+.risk-distribution-segment {
+  height: 100%;
+  border-radius: 99px;
+  transform-origin: inline-start;
+  animation: risk-segment-enter 720ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.risk-distribution-segment.high { background: #b84b3f; }
+.risk-distribution-segment.medium { background: #d49a35; }
+.risk-distribution-segment.low { background: #4d8b61; }
+
+.risk-distribution-legend {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 7px 14px;
+  color: var(--results-muted);
+  font-size: 10px;
+}
+
+.risk-distribution-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.risk-distribution-legend .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+}
+
+@keyframes risk-segment-enter {
+  from { opacity: .3; transform: scaleX(.2); }
+  to { opacity: 1; transform: scaleX(1); }
+}
 
 .risk-list,
 .reference-list {
@@ -361,5 +468,16 @@
 
   .clause-status {
     margin-right: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-ring-value {
+    stroke-dashoffset: var(--risk-ring-offset);
+    animation: none;
+  }
+
+  .risk-distribution-segment {
+    animation: none;
   }
 }

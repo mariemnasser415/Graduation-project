@@ -57,6 +57,16 @@
   color: var(--color-text, #29251f);
   font-size: 16px;
   font-weight: 600;
+  transition: transform 180ms ease;
+}
+
+.tenant-field:focus-within {
+  transform: translateY(-2px);
+}
+
+.tenant-field:focus-within > span:first-child {
+  color: #765725;
+  transition: color 180ms ease;
 }
 
 .tenant-field input,

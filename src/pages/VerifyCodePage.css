@@ -59,6 +59,10 @@
   text-align: right;
 }
 
+.verify-screen[dir='ltr'] .verify-email {
+  text-align: left;
+}
+
 .verify-screen .alert {
   border-radius: 12px;
   font-size: 15px;

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addNotification } from '../Services/notifications'
 import { useLanguage } from '../LanguageContext'
+import ContractProgress from '../components/ContractProgress'
 import './Common.css'
 import './TenantInfoPage.css'
 import './ContractClausesPage.css'
@@ -504,14 +505,7 @@ function ContractClausesPage() {
           <h1 className="app-title">{isEnglish ? 'Contract terms' : 'بنود العقد'}</h1>
         </header>
 
-        <div className="contract-type-summary">
-          <span>{isEnglish ? 'Contract type' : 'نوع العقد'}</span>
-          <strong>{contractName}</strong>
-        </div>
-
-        <p className="tenant-description">
-          {isEnglish ? 'Enter the agreement details and terms for this contract. Fields marked * are required.' : 'أدخل تفاصيل الاتفاق والشروط الخاصة بهذا النوع من العقود. الحقول المميزة بعلامة * مطلوبة.'}
-        </p>
+        <ContractProgress currentStep={3} />
 
         <form className="card tenant-form clauses-form" onSubmit={handleSubmit} noValidate>
           {error && (
@@ -550,15 +544,6 @@ function ContractClausesPage() {
               />
             </label>
           </section>
-
-          <div className="clauses-legal-note">
-            <strong>{isEnglish ? 'Note:' : 'تنبيه:'}</strong>
-            <p>
-              {isEnglish
-                ? 'This information is used to prepare a contract draft. A legal professional should review the wording and supporting documents under Egyptian law before signing or relying on it.'
-                : 'هذه البيانات تُستخدم لإعداد مسودة العقد. يجب مراجعة الصياغة القانونية والمستندات والاشتراطات المنطبقة وفق القانون المصري بواسطة مختص قانوني قبل التوقيع أو الاعتماد.'}
-            </p>
-          </div>
 
           <button className="btn btn-primary" type="submit">
             {isEnglish ? 'Save terms and continue' : 'حفظ البنود ومتابعة'}

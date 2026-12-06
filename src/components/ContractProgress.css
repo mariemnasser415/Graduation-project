@@ -1,0 +1,109 @@
+.contract-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+  padding: 10px 0 4px;
+  margin: 0 0 8px;
+  list-style: none;
+}
+
+.contract-progress-step {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.contract-progress-step:not(:last-child)::after {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: calc(50% + 18px);
+  width: calc(100% - 36px);
+  height: 2px;
+  background: #e6dcc9;
+  content: '';
+}
+
+.contract-progress-number {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #dfd2bc;
+  border-radius: 50%;
+  background: #fffdf8;
+  color: #82755e;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 220ms ease, background 220ms ease, box-shadow 220ms ease;
+}
+
+.contract-progress-label {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contract-progress-step.is-complete,
+.contract-progress-step.is-current {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.contract-progress-step.is-complete::after {
+  background: #b8975a;
+}
+
+.contract-progress-step.is-complete .contract-progress-number,
+.contract-progress-step.is-current .contract-progress-number {
+  border-color: #80602d;
+  background: linear-gradient(145deg, #765725, #553b18);
+  color: #fffdf8;
+  box-shadow: 0 5px 13px rgb(103 73 29 / 18%);
+}
+
+.contract-progress-step.is-current .contract-progress-number {
+  isolation: isolate;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 4px rgb(200 164 95 / 18%), 0 5px 13px rgb(103 73 29 / 18%);
+}
+
+.contract-progress-step.is-current .contract-progress-number::after {
+  position: absolute;
+  z-index: -1;
+  inset: -5px;
+  border: 1px solid rgb(184 151 90 / 65%);
+  border-radius: inherit;
+  content: '';
+  animation: progress-ring-pulse 2.2s ease-out infinite;
+}
+
+@keyframes progress-ring-pulse {
+  0% { opacity: 0.65; transform: scale(.86); }
+  75%, 100% { opacity: 0; transform: scale(1.45); }
+}
+
+@media (max-width: 480px) {
+  .contract-progress-label {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contract-progress-number {
+    transition: none;
+  }
+
+  .contract-progress-step.is-current .contract-progress-number::after {
+    animation: none;
+  }
+}

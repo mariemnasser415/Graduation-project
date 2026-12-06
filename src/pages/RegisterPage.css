@@ -12,7 +12,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 32px 18px;
+  padding: 22px 18px;
   box-sizing: border-box;
   background: var(--bg);
   color: var(--text);
@@ -22,8 +22,8 @@
 
 .register-container {
   width: 100%;
-  max-width: 760px;
-  padding: 32px 44px;
+  max-width: 620px;
+  padding: 24px 36px;
   box-sizing: border-box;
   background: #fff;
   border: 1px solid #e8e0d3;
@@ -35,13 +35,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 22px;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
 .register-title {
   margin: 0;
-  font-size: 34px;
+  font-size: 29px;
   font-weight: 700;
   text-align: center;
 }
@@ -49,33 +49,37 @@
 .register-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 11px;
 }
 
 .register-field {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .register-field label {
-  font-size: 20px;
+  font-size: 17px;
   text-align: right;
+}
+
+.register-page[dir='ltr'] .register-field label {
+  text-align: left;
 }
 
 .register-input {
   width: 100%;
-  height: 60px;
-  padding: 0 24px;
+  height: 52px;
+  padding: 0 18px;
   box-sizing: border-box;
   border: 2px solid #72541e;
-  border-radius: 22px;
+  border-radius: 16px;
   background: var(--input-bg);
   color: var(--text);
   font-family: inherit;
-  font-size: 20px;
+  font-size: 17px;
   text-align: right;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -86,11 +90,15 @@
 }
 
 .register-input[dir='ltr'] {
-  text-align: right;
+  text-align: left;
 }
 
 .register-input[dir='ltr']:not(:placeholder-shown) {
   text-align: left;
+}
+
+.register-field .password-input-wrap > .register-input {
+  padding-inline-end: 48px;
 }
 
 .register-input:focus {
@@ -119,23 +127,23 @@
 
 .register-row {
   display: flex;
-  gap: 16px;
+  gap: 12px;
 }
 
 .register-btn {
   display: flex;
   width: 100%;
-  height: 60px;
+  height: 52px;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 10px;
   border: none;
-  border-radius: 22px;
+  border-radius: 16px;
   background: var(--brand);
   color: #fff;
   font-family: inherit;
-  font-size: 22px;
+  font-size: 19px;
   cursor: pointer;
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
@@ -168,10 +176,10 @@
 .register-footer {
   display: flex;
   justify-content: center;
-  gap: 20px;
-  margin: 18px 0 0;
+  gap: 14px;
+  margin: 12px 0 0;
   color: #666;
-  font-size: 18px;
+  font-size: 15px;
 }
 
 .register-footer a {
@@ -190,7 +198,8 @@
   }
 
   .register-container {
-    padding: 24px 18px;
+    max-width: 520px;
+    padding: 22px 18px;
     border-radius: 20px;
   }
 
@@ -200,11 +209,11 @@
   }
 
   .register-title {
-    font-size: 28px;
+    font-size: 25px;
   }
 
   .register-field label {
-    font-size: 18px;
+    font-size: 16px;
   }
 }
 

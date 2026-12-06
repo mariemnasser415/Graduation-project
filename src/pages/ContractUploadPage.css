@@ -106,14 +106,53 @@
 
 .upload-cloud-icon {
   display: grid;
-  width: 52px;
-  height: 52px;
+  width: 94px;
+  height: 76px;
   place-items: center;
-  border-radius: 16px;
-  background: #eee5d7;
   color: var(--upload-brown);
-  font-size: 30px;
-  font-weight: 700;
+  animation: upload-illustration-float 3.2s ease-in-out infinite;
+}
+
+.upload-cloud-icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 5px 4px rgb(95 69 29 / 10%));
+}
+
+.upload-illustration-cloud {
+  fill: #efe6d7;
+  stroke: #b8975a;
+  stroke-width: 2;
+}
+
+.upload-illustration-paper {
+  fill: #fffdf8;
+  stroke: #70521f;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.upload-illustration-lines,
+.upload-illustration-arrow,
+.upload-illustration-ground {
+  stroke: #9c7739;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.upload-illustration-arrow {
+  stroke-width: 3;
+}
+
+.upload-illustration-ground {
+  opacity: 0.35;
+}
+
+@keyframes upload-illustration-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 .upload-dropzone > strong {
@@ -284,6 +323,60 @@
   opacity: 0.5;
 }
 
+.upload-analyze-button.is-loading:disabled {
+  background: linear-gradient(110deg, var(--upload-brown-dark), #94743b, var(--upload-brown-dark));
+  background-size: 200% 100%;
+  opacity: 1;
+  animation: upload-button-shimmer 2.2s linear infinite;
+}
+
+.upload-analysis-progress {
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+  color: var(--upload-brown-dark);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: start;
+}
+
+.upload-analysis-progress-track {
+  position: relative;
+  display: block;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e9dfcf;
+}
+
+.upload-analysis-progress-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 38%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a78037, #e2c982, #a78037);
+  animation: upload-progress-sweep 1.6s ease-in-out infinite;
+}
+
+.contract-upload-page[dir='rtl'] .upload-analysis-progress-fill {
+  animation-name: upload-progress-sweep-rtl;
+}
+
+@keyframes upload-progress-sweep {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(290%); }
+}
+
+@keyframes upload-progress-sweep-rtl {
+  from { transform: translateX(290%); }
+  to { transform: translateX(-110%); }
+}
+
+@keyframes upload-button-shimmer {
+  to { background-position: -200% 0; }
+}
+
 .upload-submit-area > p {
   margin: 10px 0 0;
   color: var(--upload-muted);
@@ -307,4 +400,17 @@
   .upload-pdf-frame {
     height: 360px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upload-cloud-icon {
+    animation: none;
+  }
+
+  .upload-analyze-button.is-loading:disabled,
+  .upload-analysis-progress-fill {
+    animation: none;
+  }
+
+  .upload-analysis-progress-fill { width: 100%; opacity: .6; }
 }

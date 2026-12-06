@@ -1,0 +1,115 @@
+.toast-viewport {
+  position: fixed;
+  z-index: 10000;
+  inset-block-start: 18px;
+  inset-inline-end: 20px;
+  display: grid;
+  width: min(390px, calc(100vw - 32px));
+  gap: 10px;
+  pointer-events: none;
+}
+
+.app-toast {
+  position: relative;
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  padding: 13px 15px 15px;
+  padding-inline-end: 42px;
+  border: 1px solid rgb(184 151 90 / 42%);
+  border-radius: 15px;
+  background: rgb(255 253 248 / 97%);
+  color: #382a19;
+  box-shadow: 0 14px 36px rgb(57 41 25 / 16%);
+  pointer-events: auto;
+  animation: toast-enter 300ms cubic-bezier(.2, .8, .2, 1) both;
+  backdrop-filter: blur(10px);
+}
+
+.app-toast-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #70521f;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.app-toast p {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app-toast > button.app-toast-close:not(:disabled) {
+  position: absolute;
+  inset-block-start: 9px;
+  inset-inline-end: 9px;
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #76684f;
+  cursor: pointer;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.app-toast > button.app-toast-close:hover:not(:disabled) {
+  transform: none;
+  background: #f2eadb;
+  box-shadow: none;
+}
+
+.app-toast > button.app-toast-close:not(:disabled)::after {
+  display: none;
+}
+
+.app-toast-timer {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #c8a45f, #70521f);
+  transform-origin: left;
+  animation: toast-countdown 4.2s linear both;
+}
+
+[dir='rtl'] .app-toast-timer {
+  transform-origin: right;
+}
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateY(-10px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toast-countdown {
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 560px) {
+  .toast-viewport {
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-toast,
+  .app-toast-timer {
+    animation: none;
+  }
+}

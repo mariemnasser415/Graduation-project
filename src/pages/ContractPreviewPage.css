@@ -123,17 +123,6 @@
 .preview-empty {
   max-width: 600px;
   margin: 50px auto;
-  padding: 35px;
-  background: #fff;
-  border: 1px solid rgb(164 132 73 / 28%);
-  border-radius: 15px;
-  text-align: center;
-  box-shadow: 0 8px 25px rgb(57 41 25 / 8%);
-}
-
-.preview-empty p {
-  margin: 15px 0 25px;
-  color: #75664f;
 }
 
 @media (max-width: 650px) {

@@ -4,6 +4,7 @@ import { authService } from '../Services/authservice'
 import { addNotification } from '../Services/notifications'
 import { validateEmail } from '../Services/validators'
 import { useLanguage } from '../LanguageContext'
+import AuthBrand from '../components/AuthBrand'
 import './Common.css'
 import './ForgotPassword.css'
 
@@ -44,6 +45,7 @@ function ForgotPassword() {
   return (
     <div className="app-page forgot-screen" dir={en ? 'ltr' : 'rtl'}>
       <form className="app-container" onSubmit={handleSubmit} noValidate>
+        <AuthBrand />
         <div className="app-header">
           <button
             type="button"
@@ -97,7 +99,7 @@ function ForgotPassword() {
 
         <button
           type="submit"
-          className="btn btn-primary forgot-send"
+          className={`btn btn-primary forgot-send${loading ? ' is-loading' : ''}`}
           disabled={loading}
         >
           {loading ? (en ? 'Sending...' : 'جاري الإرسال...') : (en ? 'Send code' : 'إرسال الرمز')}

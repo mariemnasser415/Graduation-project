@@ -23,10 +23,13 @@ import PartyInfoPage from './pages/PartyInfoPage'
 import ContractClausesPage from './pages/ContractClausesPage'
 import CreatedDonePage from './pages/CreatedDonePage';
 import ContractPreviewPage from './pages/ContractPreviewPage';
+import ToastViewport from './components/ToastViewport'
 
 function App() {
   return (
-    <Routes>
+    <>
+      <ToastViewport />
+      <Routes>
       <Route path="/" element={<WelcomePage />} />
 
       <Route path="/login" element={<LoginPage />} />
@@ -55,7 +58,8 @@ function App() {
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </>
   )
 }
 

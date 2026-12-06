@@ -52,6 +52,7 @@ function ProfileEditPage() {
 
     try {
       localStorage.setItem('user', JSON.stringify(normalizedUser))
+      window.dispatchEvent(new Event('profile-updated'))
       setUser(normalizedUser)
       addNotification(en ? 'Your profile was updated.' : 'تم تعديل بياناتك بنجاح.')
       setSaved(true)

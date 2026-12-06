@@ -1,25 +1,3 @@
-.contract-type-summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  margin: 16px 0;
-  border: 1px solid #e1e6ef;
-  border-radius: 10px;
-  background: #f7f9fc;
-}
-
-.contract-type-summary span {
-  color: #687386;
-  font-size: 14px;
-}
-
-.contract-type-summary strong {
-  color: #263b68;
-  font-size: 15px;
-}
-
 .clauses-form {
   display: flex;
   flex-direction: column;
@@ -51,20 +29,6 @@
   grid-column: 1 / -1;
 }
 
-.clauses-legal-note {
-  padding: 15px;
-  background: #fff8e8;
-  border: 1px solid #f0dfb4;
-  border-radius: 9px;
-  color: #72551d;
-  line-height: 1.8;
-  font-size: 13px;
-}
-
-.clauses-legal-note p {
-  margin: 5px 0 0;
-}
-
 @media (max-width: 600px) {
   .clauses-fields-grid {
     grid-template-columns: 1fr;
@@ -74,8 +38,4 @@
     grid-column: auto;
   }
 
-  .contract-type-summary {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 }

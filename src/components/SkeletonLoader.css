@@ -1,0 +1,102 @@
+.skeleton-loader {
+  overflow: hidden;
+  border: 1px solid rgb(184 151 90 / 24%);
+  border-radius: 17px;
+  background: #fffdf9;
+}
+
+.skeleton-table-row,
+.skeleton-card-row,
+.skeleton-response-lines {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+
+.skeleton-table-row + .skeleton-table-row,
+.skeleton-card-row + .skeleton-card-row {
+  border-top: 1px solid #f0e9dd;
+}
+
+.skeleton-table-row > span,
+.skeleton-avatar,
+.skeleton-card-lines > i,
+.skeleton-pill,
+.skeleton-response-lines > span {
+  display: block;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #f1eadf 25%, #fffaf1 45%, #f1eadf 65%);
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.35s ease-in-out infinite;
+}
+
+.skeleton-table-row > span {
+  height: 14px;
+  flex: 1;
+}
+
+.skeleton-table-row > span:nth-child(2) { flex: 1.3; }
+.skeleton-table-row > span:nth-child(3) { flex: .6; }
+
+.skeleton-card-row {
+  min-height: 82px;
+}
+
+.skeleton-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+}
+
+.skeleton-card-lines {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+}
+
+.skeleton-card-lines > i {
+  height: 10px;
+}
+
+.skeleton-card-lines > i:nth-child(2) { width: 72%; }
+.skeleton-card-lines > i:nth-child(3) { width: 46%; }
+
+.skeleton-pill {
+  width: 68px;
+  height: 23px;
+}
+
+.skeleton-loader-response {
+  width: min(75%, 560px);
+  margin-inline-start: auto;
+}
+
+.skeleton-response-lines {
+  min-height: 106px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.skeleton-response-lines > span {
+  width: 86%;
+  height: 11px;
+}
+
+.skeleton-response-lines > span:nth-child(2) { width: 100%; }
+.skeleton-response-lines > span:nth-child(3) { width: 58%; }
+
+@keyframes skeleton-shimmer {
+  to { background-position: -220% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-table-row > span,
+  .skeleton-avatar,
+  .skeleton-card-lines > i,
+  .skeleton-pill,
+  .skeleton-response-lines > span {
+    animation: none;
+  }
+}

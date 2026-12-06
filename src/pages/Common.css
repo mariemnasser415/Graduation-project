@@ -1,12 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap');
 
 :root {
-  --bg: #f5f3ef;
-  --white: #ffffff;
-  --text: #111111;
-  --muted: #625b51;
-  --brand: #654f22;
-  --line: #bfb2a1;
+  --bg: #f6f2ea;
+  --white: #fffdf8;
+  --text: #28231c;
+  --muted: #71695e;
+  --brand: #67491d;
+  --line: #e0d5c4;
   --error: #b3261e;
 }
 
@@ -37,9 +37,41 @@
 }
 
 .app-title {
+  position: relative;
+  width: fit-content;
   margin: 0;
   font-size: clamp(24px, 2.2vw, 29px);
   font-weight: 700;
+}
+
+.app-title::after {
+  position: absolute;
+  inset-block-end: -5px;
+  inset-inline-start: 0;
+  width: 44px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #b8975a, rgb(184 151 90 / 18%));
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: app-title-accent-in 520ms 120ms cubic-bezier(.2, .8, .2, 1) forwards;
+}
+
+[dir='rtl'] .app-title::after {
+  background: linear-gradient(270deg, #b8975a, rgb(184 151 90 / 18%));
+  transform-origin: right center;
+}
+
+@keyframes app-title-accent-in {
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-title::after {
+    transform: scaleX(1);
+    animation: none;
+  }
 }
 
 .app-subtitle {
@@ -173,8 +205,10 @@
 
 .card {
   background: var(--white);
+  border: 1px solid var(--line);
   border-radius: 20px;
   padding: 12px 20px;
+  box-shadow: 0 8px 24px rgb(52 38 17 / 4%);
 }
 
 html[lang='en'] .app-page {

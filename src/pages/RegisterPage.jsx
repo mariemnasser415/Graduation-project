@@ -8,6 +8,8 @@ import {
 } from '../Services/validators'
 import { addNotification } from '../Services/notifications'
 import { useLanguage } from '../LanguageContext'
+import AuthBrand from '../components/AuthBrand'
+import PasswordInput from '../components/PasswordInput'
 import './RegisterPage.css'
 
 function Field({ id, label, error, children }) {
@@ -38,6 +40,7 @@ function RegisterPage() {
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState(false)
 
   const validators = {
     fullName: () => validateFullName(values.fullName, language),
@@ -96,7 +99,8 @@ function RegisterPage() {
       localStorage.setItem('user', JSON.stringify(newUser))
 
       addNotification(en ? 'Your account has been created.' : 'تم إنشاء حسابك بنجاح.')
-      navigate('/dashboard', { replace: true })
+      setSuccess(true)
+      window.setTimeout(() => navigate('/dashboard', { replace: true }), 700)
     } catch {
       setServerError(en ? 'Could not create the account. Please try again.' : 'تعذر إنشاء الحساب. حاولي مرة أخرى.')
     } finally {
@@ -118,6 +122,7 @@ function RegisterPage() {
   return (
     <div className="register-page" dir={en ? 'ltr' : 'rtl'}>
       <div className="register-container">
+        <AuthBrand />
         <div className="register-header">
           <div className="icon-box" aria-hidden="true">
             <svg
@@ -142,6 +147,13 @@ function RegisterPage() {
           {serverError && (
             <div className="register-alert" role="alert">
               {serverError}
+            </div>
+          )}
+
+          {success && (
+            <div className="auth-success-message" role="status">
+              <span aria-hidden="true">✓</span>
+              {en ? 'Account created successfully. Welcome!' : 'تم إنشاء الحساب بنجاح، أهلًا بك!'}
             </div>
           )}
 
@@ -170,12 +182,11 @@ function RegisterPage() {
 
           <div className="register-row">
             <Field id="password" label={en ? 'Password' : 'كلمة السر'} error={errors.password}>
-              <input
+              <PasswordInput
                 {...inputProps('password')}
-                type="password"
-                dir="ltr"
                 placeholder={en ? 'At least 8 characters' : '8 أحرف على الأقل'}
                 autoComplete="new-password"
+                showStrength
               />
             </Field>
 
@@ -184,21 +195,26 @@ function RegisterPage() {
               label={en ? 'Confirm password' : 'تأكيد كلمة السر'}
               error={errors.confirm}
             >
-              <input
+              <PasswordInput
                 {...inputProps('confirm')}
-                type="password"
-                dir="ltr"
                 placeholder={en ? 'Re-enter password' : 'أعد كتابتها'}
                 autoComplete="new-password"
               />
+              {values.confirm && !errors.confirm && (
+                <p className={`password-match ${values.password === values.confirm ? 'is-match' : 'is-mismatch'}`} aria-live="polite">
+                  {values.password === values.confirm
+                    ? (en ? '✓ Passwords match' : '✓ كلمتا السر متطابقتان')
+                    : (en ? 'Passwords do not match yet' : 'كلمتا السر غير متطابقتين بعد')}
+                </p>
+              )}
             </Field>
           </div>
 
-          <button type="submit" className="register-btn" disabled={loading}>
+          <button type="submit" className="register-btn" disabled={loading || success}>
             {loading && (
               <span className="register-spinner" aria-hidden="true" />
             )}
-            {loading ? (en ? 'Creating account...' : 'جاري إنشاء الحساب...') : (en ? 'Create account' : 'إنشاء الحساب')}
+            {success ? (en ? 'Welcome!' : 'أهلًا بك!') : loading ? (en ? 'Creating account...' : 'جاري إنشاء الحساب...') : (en ? 'Create account' : 'إنشاء الحساب')}
           </button>
         </form>
 

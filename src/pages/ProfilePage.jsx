@@ -19,6 +19,7 @@ function ProfilePage() {
   const user = getUser()
 
   const fullName = user.fullName || user.name || (en ? 'New user' : 'مستخدم جديد')
+  const initials = fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('')
   const email =
     user.email || (user.identifier?.includes('@') ? user.identifier : '')
 
@@ -45,7 +46,7 @@ function ProfilePage() {
         <div className="profile-summary card">
           <div className="profile-identity">
             <div className="profile-avatar" aria-hidden="true">
-              {fullName[0]}
+              {initials}
             </div>
 
             <div className="profile-identity-text">

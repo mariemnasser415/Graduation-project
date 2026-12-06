@@ -4,6 +4,8 @@ import { authService } from '../Services/authservice'
 import { addNotification } from '../Services/notifications'
 import { validateIdentifier, validatePassword } from '../Services/validators'
 import { useLanguage } from '../LanguageContext'
+import AuthBrand from '../components/AuthBrand'
+import PasswordInput from '../components/PasswordInput'
 import './Common.css'
 import './LoginPage.css'
 
@@ -16,6 +18,7 @@ function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -37,7 +40,8 @@ function LoginPage() {
       })
 
       addNotification(en ? 'Signed in successfully.' : 'تم تسجيل الدخول بنجاح.')
-      navigate('/dashboard', { replace: true })
+      setSuccess(true)
+      window.setTimeout(() => navigate('/dashboard', { replace: true }), 650)
     } catch (err) {
       setError(err.message || (en ? 'Could not sign in. Please try again.' : 'تعذر تسجيل الدخول. حاولي مرة أخرى.'))
     } finally {
@@ -48,6 +52,7 @@ function LoginPage() {
   return (
     <div className="app-page login-screen" dir={en ? 'ltr' : 'rtl'}>
       <form className="app-container" onSubmit={handleSubmit} noValidate>
+        <AuthBrand />
         <div className="app-header">
           <div className="icon-box" aria-hidden="true">
             <svg
@@ -73,6 +78,13 @@ function LoginPage() {
           </div>
         )}
 
+        {success && (
+          <div className="auth-success-message" role="status">
+            <span aria-hidden="true">✓</span>
+            {en ? 'Signed in successfully. Welcome back!' : 'تم تسجيل الدخول بنجاح، أهلًا بعودتك!'}
+          </div>
+        )}
+
         <div className="field">
           <label htmlFor="identifier">{en ? 'Email or phone number' : 'البريد الإلكتروني أو رقم الهاتف'}</label>
           <input
@@ -90,11 +102,9 @@ function LoginPage() {
 
         <div className="field">
           <label htmlFor="password">{en ? 'Password' : 'كلمة السر'}</label>
-          <input
+          <PasswordInput
             id="password"
             className="input"
-            type="password"
-            dir="ltr"
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -106,8 +116,8 @@ function LoginPage() {
           {en ? 'Forgot password?' : 'نسيت كلمة السر؟'}
         </Link>
 
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? (en ? 'Signing in...' : 'جاري الدخول...') : (en ? 'Sign in' : 'تسجيل الدخول')}
+        <button type="submit" className={`btn btn-primary${loading ? ' is-loading' : ''}`} disabled={loading || success}>
+          {success ? (en ? 'Welcome!' : 'أهلًا بك!') : loading ? (en ? 'Signing in...' : 'جاري الدخول...') : (en ? 'Sign in' : 'تسجيل الدخول')}
         </button>
 
         <p className="login-footer">

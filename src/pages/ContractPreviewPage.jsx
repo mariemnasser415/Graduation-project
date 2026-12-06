@@ -1,6 +1,7 @@
 
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../LanguageContext';
+import EmptyState from '../components/EmptyState';
 import './ContractPreviewPage.css';
 
 const contractNames = {
@@ -270,16 +271,19 @@ function ContractPreviewPage() {
       </div>
 
       {!hasContractData ? (
-        <div className="preview-empty">
-          <h2>{isEnglish ? 'No contract data to display' : 'لا توجد بيانات لعرض العقد'}</h2>
-          <p>{isEnglish ? 'Contract information has not been saved yet.' : 'يبدو أنه لم يتم حفظ بيانات العقد حتى الآن.'}</p>
+        <EmptyState
+          className="preview-empty"
+          kind="document"
+          title={isEnglish ? 'No contract data to display' : 'لا توجد بيانات لعرض العقد'}
+          description={isEnglish ? 'Contract information has not been saved yet.' : 'يبدو أنه لم يتم حفظ بيانات العقد حتى الآن.'}
+        >
           <button
             className="contract-primary-btn"
             onClick={() => navigate('/contract-clauses')}
           >
             {isEnglish ? 'Enter contract terms' : 'إدخال بنود العقد'}
           </button>
-        </div>
+        </EmptyState>
       ) : (
         <article className="contract-document">
           <header className="contract-document-header">

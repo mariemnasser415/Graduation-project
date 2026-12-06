@@ -109,6 +109,12 @@ function ResultsPage() {
   const visibleRisks = en ? englishRisks : risks
   const visibleClauses = en ? englishClauses : clauses
   const visibleReferences = en ? englishReferences : references
+  const riskDistribution = [
+    { key: 'high', count: visibleClauses.filter((clause) => clause.type === 'high').length, label: en ? 'High' : 'مرتفع' },
+    { key: 'medium', count: visibleClauses.filter((clause) => clause.type === 'medium').length, label: en ? 'Medium' : 'متوسط' },
+    { key: 'low', count: visibleClauses.filter((clause) => clause.type === 'safe').length, label: en ? 'Low' : 'منخفض' },
+  ]
+  const riskTotal = riskDistribution.reduce((sum, item) => sum + item.count, 0)
 
   useEffect(() => {
     addNotification(en ? `Contract analysis completed for "${fileName}".` : `اكتمل تحليل العقد "${fileName}" بنجاح.`)
@@ -165,7 +171,11 @@ function ResultsPage() {
           </div>
 
           <div className="score-content">
-            <div className="score-circle">
+            <div className="score-circle" role="img" aria-label={en ? 'Risk score: 68 out of 100' : 'درجة المخاطر: ٦٨ من ١٠٠'}>
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle className="score-ring-track" cx="50" cy="50" r="42" pathLength="100" />
+                <circle className="score-ring-value" cx="50" cy="50" r="42" pathLength="100" style={{ '--risk-ring-offset': 32 }} />
+              </svg>
               <span>68</span>
             </div>
             <div>
@@ -181,6 +191,29 @@ function ResultsPage() {
             <span>
               <i className="dot medium-dot" /> {en ? 'Medium: 2' : 'متوسط: ٢'}
             </span>
+          </div>
+
+          <div className="risk-distribution" role="img" aria-label={en ? 'Risk alert distribution' : 'توزيع مستويات المخاطر'}>
+            <div className="risk-distribution-heading">
+              <strong>{en ? 'Clause risk distribution' : 'توزيع مخاطر البنود'}</strong>
+              <span>{riskTotal} {en ? 'items' : 'بنود'}</span>
+            </div>
+            <div className="risk-distribution-bar" aria-hidden="true">
+              {riskDistribution.map((item) => (
+                <span
+                  key={item.key}
+                  className={`risk-distribution-segment ${item.key}`}
+                  style={{ width: `${riskTotal ? (item.count / riskTotal) * 100 : 0}%` }}
+                />
+              ))}
+            </div>
+            <div className="risk-distribution-legend">
+              {riskDistribution.map((item) => (
+                <span key={item.key}>
+                  <i className={`dot ${item.key}-dot`} />{item.label}: {item.count}
+                </span>
+              ))}
+            </div>
           </div>
         </article>
       </section>

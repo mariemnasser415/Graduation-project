@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { addNotification } from '../Services/notifications'
 import { normalizeDigits, validateParty } from '../Services/validators'
 import { useLanguage } from '../LanguageContext'
+import ContractProgress from '../components/ContractProgress'
 import './Common.css'
 import './TenantInfoPage.css'
 
@@ -156,6 +157,8 @@ function PartyInfoPage() {
 
           <h1 className="app-title">{language === 'en' ? `${role} details` : `بيانات ${role}`}</h1>
         </header>
+
+        <ContractProgress currentStep={2} />
 
         <p className="tenant-description">
           {isFirst

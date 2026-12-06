@@ -174,7 +174,13 @@ function ContractUploadPage({ onAnalyze }) {
           onDrop={handleDrop}
         >
           <div className="upload-cloud-icon" aria-hidden="true">
-            ↑
+            <svg viewBox="0 0 100 78" fill="none">
+              <path d="M25 57h48a15 15 0 0 0 1-30 24 24 0 0 0-45-4A17 17 0 0 0 25 57Z" className="upload-illustration-cloud" />
+              <path d="M37 33h19v30H37zM37 33l7-8h19v30h-7" className="upload-illustration-paper" />
+              <path d="M42 41h10m-10 6h10m-10 6h6" className="upload-illustration-lines" />
+              <path d="M72 17v15m-6-6 6-6 6 6" className="upload-illustration-arrow" />
+              <path d="M17 65h67" className="upload-illustration-ground" />
+            </svg>
           </div>
 
           <strong>{en ? 'Drag and drop your file here' : 'اسحب الملف وأفلته هنا'}</strong>
@@ -252,14 +258,30 @@ function ContractUploadPage({ onAnalyze }) {
 
         <div className="upload-submit-area">
           <button
-            className="upload-analyze-button"
+            className={`upload-analyze-button${isAnalyzing ? ' is-loading' : ''}`}
             type="button"
             disabled={!file || isAnalyzing}
+            aria-busy={isAnalyzing}
             onClick={handleAnalyze}
           >
             {isAnalyzing ? (en ? 'Analyzing contract...' : 'جارٍ تحليل العقد...') : (en ? 'Start analysis' : 'ابدأ التحليل')}
             {!isAnalyzing && <span aria-hidden="true">←</span>}
           </button>
+
+          {isAnalyzing && (
+            <div className="upload-analysis-progress" role="status" aria-live="polite">
+              <span className="upload-analysis-progress-label">
+                {en ? 'Reviewing your contract…' : 'جارٍ مراجعة عقدك…'}
+              </span>
+              <span
+                className="upload-analysis-progress-track"
+                role="progressbar"
+                aria-label={en ? 'Contract analysis in progress' : 'تحليل العقد جارٍ'}
+              >
+                <span className="upload-analysis-progress-fill" />
+              </span>
+            </div>
+          )}
 
           <p>{en ? 'Choose a clear and complete copy of the contract.' : 'تأكد من اختيار نسخة واضحة وكاملة من العقد.'}</p>
         </div>

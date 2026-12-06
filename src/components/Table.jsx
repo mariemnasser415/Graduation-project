@@ -1,6 +1,6 @@
 import './Table.css'
 
-function Table({ columns, rows }) {
+function Table({ columns, rows, renderCell }) {
   return (
     <table className="table">
       <thead>
@@ -14,7 +14,7 @@ function Table({ columns, rows }) {
         {rows.map((row, index) => (
           <tr key={row.id ?? index}>
             {columns.map((col) => (
-              <td key={col.key}>{row[col.key]}</td>
+              <td key={col.key}>{renderCell ? renderCell(col, row) : row[col.key]}</td>
             ))}
           </tr>
         ))}

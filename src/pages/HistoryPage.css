@@ -1,0 +1,115 @@
+.history-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.history-search,
+.history-filter {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.history-search {
+  min-width: min(100%, 230px);
+  flex: 1;
+}
+
+.history-search svg {
+  position: absolute;
+  inset-inline-start: 13px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #8b7754;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.history-search input,
+.history-filter select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #e2d7c5;
+  border-radius: 12px;
+  background: #fffdf8;
+  color: #382a19;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.history-search input {
+  padding: 8px 14px 8px 40px;
+}
+
+[dir='rtl'] .history-search input {
+  padding: 8px 40px 8px 14px;
+}
+
+.history-filter {
+  flex: 0 1 175px;
+}
+
+.history-filter select {
+  padding: 8px 12px;
+}
+
+.history-search input:focus,
+.history-filter select:focus {
+  outline: none;
+  border-color: #b8975a;
+  box-shadow: 0 0 0 3px rgb(184 151 90 / 15%);
+}
+
+.history-result-count {
+  margin: 0 2px 9px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.history-status-chip {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid rgb(61 129 84 / 20%);
+  border-radius: 999px;
+  background: #edf6ee;
+  color: #286239;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .history-filter {
+    flex: 1 1 140px;
+  }
+}
+
+.history-status-chip i {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 50%;
+  background: #3d8154;
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+}

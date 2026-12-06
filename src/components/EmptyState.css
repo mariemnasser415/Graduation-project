@@ -1,0 +1,74 @@
+.empty-state {
+  display: flex;
+  min-height: 210px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 22px;
+  border: 1px dashed rgb(173 141 84 / 42%);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgb(200 164 95 / 10%), transparent 55%),
+    #fffdf8;
+  text-align: center;
+}
+
+.empty-state-icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  margin-bottom: 4px;
+  border: 1px solid rgb(200 164 95 / 30%);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fffaf0, #f1e5cc);
+  color: var(--color-primary);
+  box-shadow: 0 8px 18px rgb(103 73 29 / 10%);
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1), box-shadow 220ms ease;
+}
+
+.empty-state:hover .empty-state-icon {
+  transform: translateY(-3px) rotate(-5deg);
+  box-shadow: 0 12px 22px rgb(103 73 29 / 16%);
+}
+
+.empty-state-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.empty-state h2 {
+  color: var(--color-text);
+  font-size: 18px;
+}
+
+.empty-state p {
+  max-width: 420px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.empty-state-actions {
+  margin-top: 8px;
+}
+
+.empty-state > * {
+  animation: empty-arrive 440ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes empty-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-state > * {
+    animation: none;
+  }
+
+  .empty-state-icon {
+    transition: none;
+  }
+}

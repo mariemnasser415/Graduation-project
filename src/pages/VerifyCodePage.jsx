@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { authService } from '../Services/authservice'
 import { addNotification } from '../Services/notifications'
 import { useLanguage } from '../LanguageContext'
+import AuthBrand from '../components/AuthBrand'
 import './Common.css'
 import './VerifyCodePage.css'
 
@@ -134,6 +135,7 @@ function VerifyCodePage() {
   return (
     <div className="app-page verify-screen" dir={en ? 'ltr' : 'rtl'}>
       <form className="app-container" onSubmit={handleSubmit} noValidate>
+        <AuthBrand />
         <div className="app-header">
           <button
             type="button"
@@ -216,7 +218,7 @@ function VerifyCodePage() {
           )}
         </p>
 
-        <button type="submit" className="btn btn-primary" disabled={loading}>
+        <button type="submit" className={`btn btn-primary${loading ? ' is-loading' : ''}`} disabled={loading}>
           {loading ? (en ? 'Verifying...' : 'جاري التحقق...') : (en ? 'Verify' : 'تحقق')}
         </button>
 
