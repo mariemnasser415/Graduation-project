@@ -32,6 +32,39 @@ body {
   color: var(--color-text);
   min-height: 100vh;
 }
+
+html[lang='en'] .chat-layout,
+html[lang='en'] .register-page,
+html[lang='en'] .contract-preview-page,
+html[lang='en'] .contract-created-page {
+  direction: ltr;
+}
+
+html[lang='en'] .chat-layout,
+html[lang='en'] .register-field,
+html[lang='en'] .profile-detail,
+html[lang='en'] .settings-row,
+html[lang='en'] .verify-email {
+  text-align: left;
+}
+
+html[lang='en'] .register-page,
+html[lang='en'] .chat-layout {
+  font-family: Arial, 'Segoe UI', sans-serif;
+}
+
+html[lang='en'] .register-field label,
+html[lang='en'] .register-input,
+html[lang='en'] .conversation-row .conversation-item,
+html[lang='en'] .conversation-menu button,
+html[lang='en'] .table th,
+html[lang='en'] .table td {
+  text-align: left;
+}
+
+html[lang='en'] .chat-layout button {
+  font-family: Arial, 'Segoe UI', sans-serif;
+}
 /* انتقالات هادئة لعناصر التفاعل */
 a,
 button,

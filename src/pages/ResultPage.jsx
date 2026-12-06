@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useLanguage } from '../LanguageContext'
 import { addNotification } from '../Services/notifications'
 import './ResultPage.css'
 
@@ -82,83 +83,103 @@ const references = [
     text: 'تتضمن مواعيد استحقاق الفواتير والإجراءات المرتبطة بالتأخر في السداد.',
   },
 ]
+const englishRisks = [
+  { level: 'High', type: 'high', title: 'Liability cap is missing', description: 'The contract does not clearly limit potential compensation, which may increase exposure if a claim is made.', clause: 'Limitation of liability' },
+  { level: 'Medium', type: 'medium', title: 'Ownership of deliverables is unclear', description: 'The contract should clarify when ownership of work and deliverables transfers to the client.', clause: 'Intellectual property' },
+  { level: 'Medium', type: 'medium', title: 'Late payment terms are missing', description: 'No clear fees or process are specified for late invoice payments.', clause: 'Fees and payment' },
+]
+const englishClauses = [
+  { number: '1', title: 'Term and termination', text: 'The initial term is six months. Either party may terminate with 30 days’ written notice.', status: 'Clear', type: 'safe' },
+  { number: '2', title: 'Fees and payment', text: 'The monthly fee is $8,500. The process for late payment is not specified.', status: 'Review needed', type: 'medium' },
+  { number: '3', title: 'Confidentiality', text: 'Both parties must keep information confidential during the contract term.', status: 'Clear', type: 'safe' },
+  { number: '4', title: 'Intellectual property', text: 'The text does not clearly explain how deliverable ownership transfers after payment.', status: 'Review needed', type: 'medium' },
+  { number: '5', title: 'Limitation of liability', text: 'No clear liability cap or exclusion for indirect damages was found.', status: 'High risk', type: 'high' },
+]
+const englishReferences = [
+  { title: 'Limitation of liability', text: 'A contract term that defines potential liability and compensation between the parties.' },
+  { title: 'Intellectual property assignment', text: 'Explains how rights to work and deliverables transfer to the receiving party.' },
+  { title: 'Payment and late fees', text: 'Covers invoice due dates and steps for late payment.' },
+]
 
 function ResultsPage() {
   const { state } = useLocation()
-  const fileName = state?.fileName || 'ملف العقد'
+  const { language } = useLanguage()
+  const en = language === 'en'
+  const fileName = state?.fileName || (en ? 'Contract file' : 'ملف العقد')
+  const visibleRisks = en ? englishRisks : risks
+  const visibleClauses = en ? englishClauses : clauses
+  const visibleReferences = en ? englishReferences : references
 
   useEffect(() => {
-    addNotification(`اكتمل تحليل العقد "${fileName}" بنجاح.`)
+    addNotification(en ? `Contract analysis completed for "${fileName}".` : `اكتمل تحليل العقد "${fileName}" بنجاح.`)
   }, [fileName])
 
   return (
-    <main className="analysis-results" dir="rtl">
+    <main className="analysis-results" dir={en ? 'ltr' : 'rtl'}>
       <header className="results-header">
-        <p className="results-eyebrow">LegalLens AI · نتائج التحليل</p>
-        <h1>ملخص تحليل العقد</h1>
-        <p>راجعي أهم البنود والتنبيهات التي تم رصدها في العقد.</p>
+        <p className="results-eyebrow">LegalLens AI · {en ? 'Analysis results' : 'نتائج التحليل'}</p>
+        <h1>{en ? 'Contract analysis summary' : 'ملخص تحليل العقد'}</h1>
+        <p>{en ? 'Review the key terms and alerts found in the contract.' : 'راجعي أهم البنود والتنبيهات التي تم رصدها في العقد.'}</p>
       </header>
 
       <section className="results-file">
         <div className="results-file-icon">PDF</div>
         <div className="results-file-name">
           <strong>{fileName}</strong>
-          <span>عقد خدمات استشارية · ١٢ صفحة</span>
+          <span>{en ? 'Consulting services agreement · 12 pages' : 'عقد خدمات استشارية · ١٢ صفحة'}</span>
         </div>
-        <span className="results-complete">اكتمل التحليل</span>
+        <span className="results-complete">{en ? 'Analysis complete' : 'اكتمل التحليل'}</span>
       </section>
 
       <section className="results-top-grid">
         <article className="results-card summary-card">
           <div className="results-card-heading">
-            <h2>الملخص</h2>
-            <span>نظرة عامة</span>
+            <h2>{en ? 'Summary' : 'الملخص'}</h2>
+            <span>{en ? 'Overview' : 'نظرة عامة'}</span>
           </div>
 
           <p className="summary-text">
-            ينظم العقد تقديم خدمات استشارية لمدة ستة أشهر مقابل أتعاب شهرية.
-            يتضمن بنودًا للسرية وإنهاء التعاقد، لكن بعض التفاصيل المتعلقة
-            بالمسؤولية وملكية المخرجات والتأخر في السداد تحتاج إلى مراجعة.
+            {en ? 'The agreement covers six months of consulting services for a monthly fee. It includes confidentiality and termination terms, while liability, ownership of deliverables, and late payment details need review.' : 'ينظم العقد تقديم خدمات استشارية لمدة ستة أشهر مقابل أتعاب شهرية. يتضمن بنودًا للسرية وإنهاء التعاقد، لكن بعض التفاصيل المتعلقة بالمسؤولية وملكية المخرجات والتأخر في السداد تحتاج إلى مراجعة.'}
           </p>
 
           <div className="summary-facts">
             <div>
-              <strong>٦ أشهر</strong>
-              <span>مدة العقد</span>
+              <strong>{en ? '6 months' : '٦ أشهر'}</strong>
+              <span>{en ? 'Contract term' : 'مدة العقد'}</span>
             </div>
             <div>
-              <strong>٨٬٥٠٠ $</strong>
-              <span>الأتعاب الشهرية</span>
+              <strong>{en ? '$8,500' : '٨٬٥٠٠ $'}</strong>
+              <span>{en ? 'Monthly fee' : 'الأتعاب الشهرية'}</span>
             </div>
             <div>
-              <strong>٣٠ يومًا</strong>
-              <span>مدة الإشعار</span>
+              <strong>{en ? '30 days' : '٣٠ يومًا'}</strong>
+              <span>{en ? 'Notice period' : 'مدة الإشعار'}</span>
             </div>
           </div>
         </article>
 
         <article className="results-card score-card">
           <div className="results-card-heading">
-            <h2>مستوى المخاطر</h2>
-            <span className="risk-label">متوسط</span>
+            <h2>{en ? 'Risk level' : 'مستوى المخاطر'}</h2>
+            <span className="risk-label">{en ? 'Medium' : 'متوسط'}</span>
           </div>
 
           <div className="score-content">
             <div className="score-circle">
-              <span>٦٨</span>
+              <span>68</span>
             </div>
             <div>
-              <strong>يحتاج إلى مراجعة</strong>
-              <p>تم رصد ٣ نقاط تستحق الانتباه قبل التوقيع.</p>
+              <strong>{en ? 'Review recommended' : 'يحتاج إلى مراجعة'}</strong>
+              <p>{en ? '3 points need attention before signing.' : 'تم رصد ٣ نقاط تستحق الانتباه قبل التوقيع.'}</p>
             </div>
           </div>
 
           <div className="score-legend">
             <span>
-              <i className="dot high-dot" /> مرتفع: ١
+              <i className="dot high-dot" /> {en ? 'High: 1' : 'مرتفع: ١'}
             </span>
             <span>
-              <i className="dot medium-dot" /> متوسط: ٢
+              <i className="dot medium-dot" /> {en ? 'Medium: 2' : 'متوسط: ٢'}
             </span>
           </div>
         </article>
@@ -166,12 +187,12 @@ function ResultsPage() {
 
       <section className="results-card risks-section">
         <div className="results-card-heading">
-          <h2>بطاقات المخاطر</h2>
-          <span>٣ نقاط للمراجعة</span>
+          <h2>{en ? 'Risk alerts' : 'بطاقات المخاطر'}</h2>
+          <span>{en ? '3 points to review' : '٣ نقاط للمراجعة'}</span>
         </div>
 
         <div className="risk-list">
-          {risks.map((risk) => (
+          {visibleRisks.map((risk) => (
             <article className="risk-item" key={risk.title}>
               <span className={`risk-badge ${risk.type}`}>{risk.level}</span>
               <div>
@@ -186,12 +207,12 @@ function ResultsPage() {
 
       <section className="results-card clauses-section">
         <div className="results-card-heading">
-          <h2>البنود الرئيسية</h2>
-          <span>{clauses.length} بنود</span>
+          <h2>{en ? 'Key clauses' : 'البنود الرئيسية'}</h2>
+          <span>{visibleClauses.length} {en ? 'clauses' : 'بنود'}</span>
         </div>
 
         <div className="clause-list">
-          {clauses.map((clause) => (
+          {visibleClauses.map((clause) => (
             <article className="clause-item" key={clause.number}>
               <span className="clause-number">{clause.number}</span>
               <div className="clause-content">
@@ -208,12 +229,12 @@ function ResultsPage() {
 
       <section className="results-card references-section">
         <div className="results-card-heading">
-          <h2>مراجع ومفاهيم قانونية</h2>
-          <span>للاسترشاد</span>
+          <h2>{en ? 'Legal references and concepts' : 'مراجع ومفاهيم قانونية'}</h2>
+          <span>{en ? 'For reference' : 'للاسترشاد'}</span>
         </div>
 
         <div className="reference-list">
-          {references.map((reference) => (
+          {visibleReferences.map((reference) => (
             <article className="reference-item" key={reference.title}>
               <span className="reference-icon">§</span>
               <div>
@@ -226,8 +247,7 @@ function ResultsPage() {
       </section>
 
       <p className="results-disclaimer">
-        هذه النتائج استرشادية ولا تُعد استشارة قانونية. يُرجى مراجعة محامٍ
-        مختص، كما أن البيانات المعروضة تجريبية ويمكن استبدالها بنتيجة الـBackend.
+        {en ? 'These results are for guidance and are not legal advice. Consult a qualified lawyer. The displayed data is a sample and may be replaced by backend results.' : 'هذه النتائج استرشادية ولا تُعد استشارة قانونية. يُرجى مراجعة محامٍ مختص، كما أن البيانات المعروضة تجريبية ويمكن استبدالها بنتيجة الـBackend.'}
       </p>
     </main>
   )

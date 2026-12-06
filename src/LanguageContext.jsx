@@ -184,6 +184,7 @@ export function LanguageProvider({ children }) {
     localStorage.setItem('language', language)
     document.documentElement.lang = language
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
+    document.title = language === 'en' ? 'LegalLens | Understand your contracts' : 'LegalLens | افهم عقودك'
   }, [language])
 
   function t(key) {

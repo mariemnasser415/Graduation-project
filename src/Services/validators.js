@@ -96,8 +96,16 @@ export const validateIdentifier = (v, language = 'ar') => {
       : 'اكتب بريد إلكتروني أو رقم موبايل صحيح'
 }
 
-export const validatePassword = (v) =>
-  String(v ?? '').length < 8 ? 'كلمة السر لازم تكون 8 أحرف على الأقل' : ''
+export const validatePassword = (v, language = 'ar') =>
+  String(v ?? '').length < 8
+    ? language === 'en'
+      ? 'Password must be at least 8 characters.'
+      : 'كلمة السر لازم تكون 8 أحرف على الأقل'
+    : ''
 
-export const validateConfirm = (password, confirm) =>
-  password !== confirm ? 'كلمتا السر غير متطابقتين' : ''
+export const validateConfirm = (password, confirm, language = 'ar') =>
+  password !== confirm
+    ? language === 'en'
+      ? 'Passwords do not match.'
+      : 'كلمتا السر غير متطابقتين'
+    : ''

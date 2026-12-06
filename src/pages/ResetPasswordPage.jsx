@@ -3,11 +3,14 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { authService } from '../Services/authservice'
 import { addNotification } from '../Services/notifications'
 import { validatePassword, validateConfirm } from '../Services/validators'
+import { useLanguage } from '../LanguageContext'
 import './Common.css'
 import './ResetPasswordPage.css'
 
 function ResetPasswordPage() {
   const navigate = useNavigate()
+  const { language } = useLanguage()
+  const en = language === 'en'
   const { state } = useLocation()
   const email = state?.email
   const code = state?.code
@@ -27,8 +30,8 @@ function ResetPasswordPage() {
     e.preventDefault()
 
     const newErrors = {
-      password: validatePassword(password),
-      confirm: validateConfirm(password, confirm),
+      password: validatePassword(password, language),
+      confirm: validateConfirm(password, confirm, language),
     }
     setErrors(newErrors)
 
@@ -40,24 +43,24 @@ function ResetPasswordPage() {
     try {
       await authService.resetPassword({ email, code, password })
 
-      addNotification('تم تغيير كلمة السر بنجاح.')
+      addNotification(en ? 'Password changed successfully.' : 'تم تغيير كلمة السر بنجاح.')
       setDone(true)
       setTimeout(() => navigate('/login', { replace: true }), 1500)
     } catch (err) {
-      setError(err.message || 'تعذر تغيير كلمة السر. حاولي مرة أخرى.')
+      setError(err.message || (en ? 'Could not change the password. Please try again.' : 'تعذر تغيير كلمة السر. حاولي مرة أخرى.'))
       setLoading(false)
     }
   }
 
   return (
-    <div className="app-page reset-screen">
+    <div className="app-page reset-screen" dir={en ? 'ltr' : 'rtl'}>
       <form className="app-container" onSubmit={handleSubmit} noValidate>
         <div className="app-header">
           <button
             type="button"
             className="back-btn"
             onClick={() => navigate(-1)}
-            aria-label="رجوع"
+            aria-label={en ? 'Back' : 'رجوع'}
           >
             <svg
               width="22"
@@ -72,10 +75,10 @@ function ResetPasswordPage() {
               <path d="M9 6l6 6-6 6" />
             </svg>
           </button>
-          <h1 className="app-title">كلمة مرور جديدة</h1>
+          <h1 className="app-title">{en ? 'New password' : 'كلمة مرور جديدة'}</h1>
         </div>
 
-        <p className="app-subtitle">اكتب كلمة السر الجديدة لحسابك.</p>
+        <p className="app-subtitle">{en ? 'Enter a new password for your account.' : 'اكتب كلمة السر الجديدة لحسابك.'}</p>
 
         {error && (
           <div className="alert alert-error" role="alert">
@@ -85,12 +88,12 @@ function ResetPasswordPage() {
 
         {done && (
           <div className="alert alert-success" role="status">
-            تم تغيير كلمة السر بنجاح، جاري تحويلك لتسجيل الدخول...
+            {en ? 'Password changed. Redirecting to sign in...' : 'تم تغيير كلمة السر بنجاح، جاري تحويلك لتسجيل الدخول...'}
           </div>
         )}
 
         <div className={`field${errors.password ? ' has-error' : ''}`}>
-          <label htmlFor="password">كلمة السر الجديدة</label>
+          <label htmlFor="password">{en ? 'New password' : 'كلمة السر الجديدة'}</label>
           <input
             id="password"
             className="input"
@@ -110,7 +113,7 @@ function ResetPasswordPage() {
         </div>
 
         <div className={`field${errors.confirm ? ' has-error' : ''}`}>
-          <label htmlFor="confirm">تأكيد كلمة السر</label>
+          <label htmlFor="confirm">{en ? 'Confirm password' : 'تأكيد كلمة السر'}</label>
           <input
             id="confirm"
             className="input"
@@ -134,7 +137,7 @@ function ResetPasswordPage() {
           className="btn btn-primary reset-submit"
           disabled={loading}
         >
-          {loading ? 'جاري الحفظ...' : 'حفظ كلمة السر'}
+          {loading ? (en ? 'Saving...' : 'جاري الحفظ...') : (en ? 'Save password' : 'حفظ كلمة السر')}
         </button>
       </form>
     </div>

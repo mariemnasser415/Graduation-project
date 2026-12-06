@@ -3,12 +3,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import { authService } from '../Services/authservice'
 import { addNotification } from '../Services/notifications'
 import { validateIdentifier, validatePassword } from '../Services/validators'
+import { useLanguage } from '../LanguageContext'
 import './Common.css'
 import './LoginPage.css'
 
 
 function LoginPage() {
   const navigate = useNavigate()
+  const { language } = useLanguage()
+  const en = language === 'en'
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -17,8 +20,8 @@ function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
 
-    const identifierError = validateIdentifier(identifier)
-    const passwordError = validatePassword(password)
+    const identifierError = validateIdentifier(identifier, language)
+    const passwordError = validatePassword(password, language)
     if (identifierError || passwordError) {
       setError(identifierError || passwordError)
       return
@@ -33,17 +36,17 @@ function LoginPage() {
         password,
       })
 
-      addNotification('تم تسجيل الدخول بنجاح.')
+      addNotification(en ? 'Signed in successfully.' : 'تم تسجيل الدخول بنجاح.')
       navigate('/dashboard', { replace: true })
     } catch (err) {
-      setError(err.message || 'تعذر تسجيل الدخول. حاولي مرة أخرى.')
+      setError(err.message || (en ? 'Could not sign in. Please try again.' : 'تعذر تسجيل الدخول. حاولي مرة أخرى.'))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="app-page login-screen">
+    <div className="app-page login-screen" dir={en ? 'ltr' : 'rtl'}>
       <form className="app-container" onSubmit={handleSubmit} noValidate>
         <div className="app-header">
           <div className="icon-box" aria-hidden="true">
@@ -61,7 +64,7 @@ function LoginPage() {
               <path d="M14 3v5h5M9 13h6M9 17h6" />
             </svg>
           </div>
-          <h1 className="app-title">مرحبا بعودتك</h1>
+          <h1 className="app-title">{en ? 'Welcome back' : 'مرحبا بعودتك'}</h1>
         </div>
 
         {error && (
@@ -71,7 +74,7 @@ function LoginPage() {
         )}
 
         <div className="field">
-          <label htmlFor="identifier">البريد الإلكتروني أو رقم الهاتف</label>
+          <label htmlFor="identifier">{en ? 'Email or phone number' : 'البريد الإلكتروني أو رقم الهاتف'}</label>
           <input
             id="identifier"
             className="input"
@@ -86,7 +89,7 @@ function LoginPage() {
         </div>
 
         <div className="field">
-          <label htmlFor="password">كلمة السر</label>
+          <label htmlFor="password">{en ? 'Password' : 'كلمة السر'}</label>
           <input
             id="password"
             className="input"
@@ -100,17 +103,17 @@ function LoginPage() {
         </div>
 
         <Link to="/forgot-password" className="link-brand login-forgot">
-          نسيت كلمة السر؟
+          {en ? 'Forgot password?' : 'نسيت كلمة السر؟'}
         </Link>
 
         <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'جاري الدخول...' : 'تسجيل الدخول'}
+          {loading ? (en ? 'Signing in...' : 'جاري الدخول...') : (en ? 'Sign in' : 'تسجيل الدخول')}
         </button>
 
         <p className="login-footer">
-          <span>ليس لديك حساب؟</span>
+          <span>{en ? "Don't have an account?" : 'ليس لديك حساب؟'}</span>
           <Link to="/register" className="link-brand">
-            إنشاء حساب
+            {en ? 'Create account' : 'إنشاء حساب'}
           </Link>
         </p>
       </form>

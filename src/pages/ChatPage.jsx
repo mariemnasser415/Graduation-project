@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { addNotification } from '../Services/notifications'
+import { useLanguage } from '../LanguageContext'
 import './ChatPage.css'
 import ErrorMessage from '../components/ErrorMessage'
 
@@ -7,6 +8,11 @@ const suggestions = [
   'هل يجوز رفع الإيجار؟',
   'ما مدة الإخطار؟',
   'متى يرد التأمين؟',
+]
+const englishSuggestions = [
+  'Can the rent be increased?',
+  'What is the notice period?',
+  'When is the deposit returned?',
 ]
 
 const STORAGE_KEY = 'legallens_chat_conversations'
@@ -18,18 +24,18 @@ const welcomeMessage = {
   text: 'أهلاً! اسألني عن أي بند في عقدك أو عن القوانين المصرية.',
 }
 
-function createConversation() {
+function createConversation(isEnglish = false) {
   const id = Date.now()
 
   return {
     id,
-    title: 'محادثة جديدة',
+    title: isEnglish ? 'New chat' : 'محادثة جديدة',
     pinned: false,
-    messages: [{ ...welcomeMessage, id: id + 1 }],
+    messages: [{ ...welcomeMessage, text: isEnglish ? 'Hello! Ask me about a clause in your contract or Egyptian law.' : welcomeMessage.text, id: id + 1 }],
   }
 }
 
-function loadConversations() {
+function loadConversations(isEnglish = false) {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
 
@@ -64,11 +70,14 @@ function loadConversations() {
     // نبدأ بمحادثة جديدة إذا تعذرت قراءة المحادثات المحفوظة
   }
 
-  return [createConversation()]
+  return [createConversation(isEnglish)]
 }
 
 function ChatPage() {
-  const [conversations, setConversations] = useState(loadConversations)
+  const { language } = useLanguage()
+  const en = language === 'en'
+  const visibleSuggestions = en ? englishSuggestions : suggestions
+  const [conversations, setConversations] = useState(() => loadConversations(en))
   const [currentId, setCurrentId] = useState(() => {
     return Number(localStorage.getItem(CURRENT_CHAT_KEY)) || null
   })
@@ -84,6 +93,13 @@ function ChatPage() {
     conversations.find((conversation) => conversation.id === currentId) ??
     conversations[0]
 
+  function displayMessageText(message) {
+    if (!en) return message.text
+    if (message.text === welcomeMessage.text) return 'Hello! Ask me about a clause in your contract or Egyptian law.'
+    if (message.text === 'هذا رد تجريبي. سيظهر هنا الجواب الحقيقي بعد ربط الـ AI.') return 'This is a sample response. The full answer will appear when the AI service is connected.'
+    return message.text
+  }
+
   useEffect(() => {
     if (!currentConversation) return
 
@@ -96,7 +112,7 @@ function ChatPage() {
   }, [conversations, currentConversation, currentId])
 
   function startNewConversation() {
-    const conversation = createConversation()
+    const conversation = createConversation(en)
 
     setConversations((prev) => [conversation, ...prev])
     setCurrentId(conversation.id)
@@ -106,7 +122,7 @@ function ChatPage() {
     setOpenMenuId(null)
     setEditingConversationId(null)
 
-    addNotification('تم إنشاء محادثة جديدة مع المساعد الذكي.')
+    addNotification(en ? 'A new assistant chat was created.' : 'تم إنشاء محادثة جديدة مع المساعد الذكي.')
   }
 
   function startRenameConversation(conversation) {
@@ -118,7 +134,7 @@ function ChatPage() {
   function saveConversationName(id) {
     const newTitle = editingTitle.trim()
     if (!newTitle) {
-      setError('اكتبي اسمًا للمحادثة قبل الحفظ.')
+      setError(en ? 'Enter a chat name before saving.' : 'اكتبي اسمًا للمحادثة قبل الحفظ.')
       return
     }
 
@@ -131,7 +147,7 @@ function ChatPage() {
     setEditingConversationId(null)
     setEditingTitle('')
     setError(null)
-    addNotification('تم تعديل اسم المحادثة.')
+    addNotification(en ? 'Chat name updated.' : 'تم تعديل اسم المحادثة.')
   }
 
   function cancelRenameConversation() {
@@ -140,13 +156,13 @@ function ChatPage() {
   }
 
   function deleteConversation(id) {
-    const confirmed = window.confirm('هل تريدين حذف هذه المحادثة؟')
+    const confirmed = window.confirm(en ? 'Delete this chat?' : 'هل تريدين حذف هذه المحادثة؟')
     if (!confirmed) return
 
     const remaining = conversations.filter((item) => item.id !== id)
 
     if (remaining.length === 0) {
-      const newConversation = createConversation()
+      const newConversation = createConversation(en)
       setConversations([newConversation])
       setCurrentId(newConversation.id)
     } else {
@@ -167,7 +183,7 @@ function ChatPage() {
       cancelRenameConversation()
     }
 
-    addNotification('تم حذف المحادثة.')
+    addNotification(en ? 'Chat deleted.' : 'تم حذف المحادثة.')
   }
 
   function togglePinConversation(id) {
@@ -183,7 +199,7 @@ function ChatPage() {
     )
 
     addNotification(
-      willPin ? 'تم تثبيت المحادثة.' : 'تم إلغاء تثبيت المحادثة.',
+      willPin ? (en ? 'Chat pinned.' : 'تم تثبيت المحادثة.') : (en ? 'Chat unpinned.' : 'تم إلغاء تثبيت المحادثة.'),
     )
   }
 
@@ -231,8 +247,8 @@ function ChatPage() {
       await new Promise((resolve) => setTimeout(resolve, 1000))
 
       const data = {
-        answer: 'هذا رد تجريبي. سيظهر هنا الجواب الحقيقي بعد ربط الـ AI.',
-        sources: [{ title: 'قانون الإيجارات', article: 'مادة 18' }],
+        answer: en ? 'This is a sample response. The full answer will appear when the AI service is connected.' : 'هذا رد تجريبي. سيظهر هنا الجواب الحقيقي بعد ربط الـ AI.',
+        sources: [{ title: en ? 'Egyptian rental law' : 'قانون الإيجارات', article: en ? 'Article 18' : 'مادة 18' }],
       }
 
       setConversations((prev) =>
@@ -254,9 +270,9 @@ function ChatPage() {
         ),
       )
 
-      addNotification('تم إرسال سؤالك إلى المساعد الذكي.')
+      addNotification(en ? 'Your question was sent to the assistant.' : 'تم إرسال سؤالك إلى المساعد الذكي.')
     } catch {
-      setError('تعذر الحصول على إجابة، حاول مرة أخرى')
+      setError(en ? 'Could not get an answer. Please try again.' : 'تعذر الحصول على إجابة، حاول مرة أخرى')
     } finally {
       setLoading(false)
     }
@@ -272,17 +288,17 @@ function ChatPage() {
   )
 
   return (
-    <div className="chat-layout">
+    <div className="chat-layout" dir={en ? 'ltr' : 'rtl'}>
       <aside className="chat-sidebar">
         <button
           className="new-chat-button"
           type="button"
           onClick={startNewConversation}
         >
-          + محادثة جديدة
+          {en ? '+ New chat' : '+ محادثة جديدة'}
         </button>
 
-        <h3>المحادثات السابقة</h3>
+        <h3>{en ? 'Recent chats' : 'المحادثات السابقة'}</h3>
 
         <div className="conversation-list">
           {sortedConversations.map((conversation) => (
@@ -302,21 +318,21 @@ function ChatPage() {
                         cancelRenameConversation()
                       }
                     }}
-                    aria-label="اسم المحادثة الجديد"
+                    aria-label={en ? 'New chat name' : 'اسم المحادثة الجديد'}
                   />
 
                   <button
                     type="button"
                     onClick={() => saveConversationName(conversation.id)}
                   >
-                    حفظ
+                    {en ? 'Save' : 'حفظ'}
                   </button>
 
                   <button
                     type="button"
                     onClick={cancelRenameConversation}
                   >
-                    إلغاء
+                    {en ? 'Cancel' : 'إلغاء'}
                   </button>
                 </div>
               ) : (
@@ -351,8 +367,8 @@ function ChatPage() {
                             : conversation.id,
                         )
                       }
-                      aria-label="خيارات المحادثة"
-                      title="خيارات"
+                      aria-label={en ? 'Chat options' : 'خيارات المحادثة'}
+                      title={en ? 'Options' : 'خيارات'}
                     >
                       ⋮
                     </button>
@@ -363,7 +379,7 @@ function ChatPage() {
                           type="button"
                           onClick={() => startRenameConversation(conversation)}
                         >
-                          تعديل الاسم
+                          {en ? 'Rename' : 'تعديل الاسم'}
                         </button>
 
                         <button
@@ -374,8 +390,8 @@ function ChatPage() {
                           }}
                         >
                           {conversation.pinned
-                            ? 'إلغاء التثبيت'
-                            : 'تثبيت المحادثة'}
+                            ? (en ? 'Unpin chat' : 'إلغاء التثبيت')
+                            : (en ? 'Pin chat' : 'تثبيت المحادثة')}
                         </button>
 
                         <button
@@ -386,7 +402,7 @@ function ChatPage() {
                             deleteConversation(conversation.id)
                           }}
                         >
-                          حذف المحادثة
+                          {en ? 'Delete chat' : 'حذف المحادثة'}
                         </button>
                       </div>
                     )}
@@ -399,7 +415,7 @@ function ChatPage() {
       </aside>
 
       <section className="chat-page">
-        <h2 className="chat-title">المساعد الذكي</h2>
+        <h2 className="chat-title">{en ? 'AI assistant' : 'المساعد الذكي'}</h2>
 
         <div className="chat-messages">
           {currentConversation?.messages.map((msg) => (
@@ -410,15 +426,15 @@ function ChatPage() {
               <div className={`bubble bubble-${msg.role}`}>
                 {msg.replyTo && (
                   <div className="message-reply-reference">
-                    رد على: {msg.replyTo.text}
+                    {en ? 'Reply to: ' : 'رد على: '}{msg.replyTo.text}
                   </div>
                 )}
 
-                <p>{msg.text}</p>
+                <p>{displayMessageText(msg)}</p>
 
                 {msg.sources?.length > 0 && (
                   <div className="bubble-sources">
-                    المصادر:{' '}
+                    {en ? 'Sources: ' : 'المصادر: '}
                     {msg.sources
                       .map((source) => `${source.title} - ${source.article}`)
                       .join('، ')}
@@ -430,15 +446,15 @@ function ChatPage() {
                 type="button"
                 className="message-reply-button"
                 onClick={() => setReplyTo(msg)}
-                aria-label="الرد على الرسالة"
-                title="رد"
+                aria-label={en ? 'Reply to message' : 'الرد على الرسالة'}
+                title={en ? 'Reply' : 'رد'}
               >
                 ↩
               </button>
             </div>
           ))}
 
-          {loading && <div className="bubble bubble-bot">جارٍ الكتابة...</div>}
+          {loading && <div className="bubble bubble-bot">{en ? 'Typing...' : 'جارٍ الكتابة...'}</div>}
 
           {error && (
             <ErrorMessage
@@ -449,9 +465,9 @@ function ChatPage() {
         </div>
 
         <div className="chat-suggestions">
-          <span>أسئلة مقترحة:</span>
+          <span>{en ? 'Suggested questions:' : 'أسئلة مقترحة:'}</span>
 
-          {suggestions.map((suggestion) => (
+          {visibleSuggestions.map((suggestion) => (
             <button
               key={suggestion}
               type="button"
@@ -465,10 +481,10 @@ function ChatPage() {
         <form className="chat-input-row" onSubmit={handleSubmit}>
           {replyTo && (
             <div className="reply-preview">
-              <span>الرد على: {replyTo.text}</span>
+              <span>{en ? 'Reply to: ' : 'الرد على: '}{replyTo.text}</span>
 
               <button type="button" onClick={() => setReplyTo(null)}>
-                إلغاء
+                {en ? 'Cancel' : 'إلغاء'}
               </button>
             </div>
           )}
@@ -477,11 +493,11 @@ function ChatPage() {
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="اكتب سؤالك هنا"
+              placeholder={en ? 'Type your question here' : 'اكتب سؤالك هنا'}
             />
 
             <button type="submit" className="chat-send" disabled={loading}>
-              إرسال
+              {en ? 'Send' : 'إرسال'}
             </button>
           </div>
         </form>

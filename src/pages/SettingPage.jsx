@@ -59,7 +59,7 @@ function SettingPage() {
   }
 
   return (
-    <div className="app-page">
+    <div className="app-page" dir={language === 'en' ? 'ltr' : 'rtl'}>
       <div className="app-container">
         <h1 className="app-title">{t('settings')}</h1>
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addNotification } from '../Services/notifications'
+import { useLanguage } from '../LanguageContext'
 import './ContractUploadPage.css'
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024
@@ -15,6 +16,8 @@ function ContractUploadPage({ onAnalyze }) {
 
   const inputRef = useRef(null)
   const navigate = useNavigate()
+  const { language } = useLanguage()
+  const en = language === 'en'
 
   const isPdf = file
     ? file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
@@ -58,21 +61,21 @@ function ContractUploadPage({ onAnalyze }) {
 
     if (!hasSupportedExtension || !supportedMimeTypes.includes(selectedFile.type)) {
       setFile(null)
-      setError('نوع الملف غير مدعوم. اختر ملف PDF أو DOCX أو TXT.')
+      setError(en ? 'Unsupported file type. Choose a PDF, DOCX, or TXT file.' : 'نوع الملف غير مدعوم. اختر ملف PDF أو DOCX أو TXT.')
       if (inputRef.current) inputRef.current.value = ''
       return
     }
 
     if (selectedFile.size === 0) {
       setFile(null)
-      setError('الملف فارغ. اختاري ملفًا يحتوي على بيانات.')
+      setError(en ? 'The file is empty. Choose a file that contains data.' : 'الملف فارغ. اختاري ملفًا يحتوي على بيانات.')
       if (inputRef.current) inputRef.current.value = ''
       return
     }
 
     if (selectedFile.size > MAX_FILE_SIZE) {
       setFile(null)
-      setError('حجم الملف أكبر من 10 ميجابايت. اختر ملفًا أصغر.')
+      setError(en ? 'The file is larger than 10 MB. Choose a smaller file.' : 'حجم الملف أكبر من 10 ميجابايت. اختر ملفًا أصغر.')
       if (inputRef.current) inputRef.current.value = ''
       return
     }
@@ -94,8 +97,8 @@ function ContractUploadPage({ onAnalyze }) {
 
     // الصفحة غير مربوطة بخدمة التحليل بعد
     if (!onAnalyze) {
-      addNotification(`تم اختيار العقد "${file.name}" للتحليل.`)
-      setNotice('تم تسجيل العقد. سيتم تحليله عند ربط خدمة التحليل.')
+      addNotification(en ? `Contract "${file.name}" selected for analysis.` : `تم اختيار العقد "${file.name}" للتحليل.`)
+      setNotice(en ? 'The contract was saved. Analysis will be available when the analysis service is connected.' : 'تم تسجيل العقد. سيتم تحليله عند ربط خدمة التحليل.')
       navigate('/analysis-results', {
         state: { fileName: file.name },
       })
@@ -106,10 +109,10 @@ function ContractUploadPage({ onAnalyze }) {
       setIsAnalyzing(true)
       await onAnalyze(file)
 
-      addNotification(`اكتمل تحليل العقد "${file.name}" بنجاح.`)
-      setNotice('اكتمل تحليل العقد بنجاح.')
+      addNotification(en ? `Contract "${file.name}" analyzed successfully.` : `اكتمل تحليل العقد "${file.name}" بنجاح.`)
+      setNotice(en ? 'Contract analysis completed successfully.' : 'اكتمل تحليل العقد بنجاح.')
     } catch (err) {
-      setError(err.message || 'تعذر تحليل الملف. حاول مرة أخرى.')
+      setError(err.message || (en ? 'Could not analyze the file. Please try again.' : 'تعذر تحليل الملف. حاول مرة أخرى.'))
     } finally {
       setIsAnalyzing(false)
     }
@@ -126,21 +129,21 @@ function ContractUploadPage({ onAnalyze }) {
   }
 
   return (
-    <main className="contract-upload-page" dir="rtl">
+    <main className="contract-upload-page" dir={en ? 'ltr' : 'rtl'}>
       <header className="upload-page-header">
         <p className="upload-eyebrow">LegalLens AI</p>
-        <h1>ارفع عقدك وحلّله</h1>
+        <h1>{en ? 'Upload and analyze a contract' : 'ارفع عقدك وحلّله'}</h1>
         <p className="upload-description">
-          ارفع نسخة العقد لمراجعة البنود واكتشاف النقاط التي تستحق انتباهك.
+          {en ? 'Upload a copy of your contract to review its terms and spot points that may need attention.' : 'ارفع نسخة العقد لمراجعة البنود واكتشاف النقاط التي تستحق انتباهك.'}
         </p>
       </header>
 
       <section className="upload-card">
         <div className="upload-section-title">
-          <span className="upload-step">١</span>
+          <span className="upload-step">1</span>
           <div>
-            <h2>اختيار ملف العقد</h2>
-            <p>الصيغ المدعومة PDF وDOCX وTXT، بحد أقصى 10 ميجابايت</p>
+            <h2>{en ? 'Choose a contract file' : 'اختيار ملف العقد'}</h2>
+            <p>{en ? 'Supported formats: PDF, DOCX, and TXT. Maximum size: 10 MB.' : 'الصيغ المدعومة PDF وDOCX وTXT، بحد أقصى 10 ميجابايت'}</p>
           </div>
         </div>
 
@@ -174,8 +177,8 @@ function ContractUploadPage({ onAnalyze }) {
             ↑
           </div>
 
-          <strong>اسحب الملف وأفلته هنا</strong>
-          <span className="upload-or">أو</span>
+          <strong>{en ? 'Drag and drop your file here' : 'اسحب الملف وأفلته هنا'}</strong>
+          <span className="upload-or">{en ? 'or' : 'أو'}</span>
 
           <button
             className="upload-browse-button"
@@ -185,10 +188,10 @@ function ContractUploadPage({ onAnalyze }) {
               inputRef.current?.click()
             }}
           >
-            تصفّح الملفات
+            {en ? 'Browse files' : 'تصفّح الملفات'}
           </button>
 
-          <small>PDF أو DOCX أو TXT · حتى 10 ميجابايت</small>
+          <small>{en ? 'PDF, DOCX, or TXT · up to 10 MB' : 'PDF أو DOCX أو TXT · حتى 10 ميجابايت'}</small>
         </div>
 
         {file && (
@@ -199,7 +202,7 @@ function ContractUploadPage({ onAnalyze }) {
 
             <div className="upload-file-info">
               <strong>{file.name}</strong>
-              <span>{(file.size / (1024 * 1024)).toFixed(2)} ميجابايت</span>
+              <span>{(file.size / (1024 * 1024)).toFixed(2)} {en ? 'MB' : 'ميجابايت'}</span>
             </div>
 
             <button
@@ -207,7 +210,7 @@ function ContractUploadPage({ onAnalyze }) {
               type="button"
               onClick={removeFile}
             >
-              إزالة
+              {en ? 'Remove' : 'إزالة'}
             </button>
           </div>
         )}
@@ -215,23 +218,23 @@ function ContractUploadPage({ onAnalyze }) {
         {file && canPreview && previewUrl && (
           <div className="upload-preview">
             <div className="upload-preview-header">
-              <strong>معاينة العقد</strong>
+              <strong>{en ? 'Contract preview' : 'معاينة العقد'}</strong>
               <a href={previewUrl} target="_blank" rel="noreferrer">
-                فتح الملف في نافذة جديدة ↗
+                {en ? 'Open file in a new tab ↗' : 'فتح الملف في نافذة جديدة ↗'}
               </a>
             </div>
 
             <iframe
               className="upload-pdf-frame"
               src={previewUrl}
-              title={`معاينة ${file.name}`}
+              title={en ? `Preview ${file.name}` : `معاينة ${file.name}`}
             />
           </div>
         )}
 
         {file && !canPreview && (
           <div className="upload-docx-note">
-            تم اختيار ملف Word. ستظهر المعاينة بعد إرساله إلى خدمة التحليل.
+            {en ? 'Word file selected. A preview will be available after it is sent to the analysis service.' : 'تم اختيار ملف Word. ستظهر المعاينة بعد إرساله إلى خدمة التحليل.'}
           </div>
         )}
 
@@ -254,11 +257,11 @@ function ContractUploadPage({ onAnalyze }) {
             disabled={!file || isAnalyzing}
             onClick={handleAnalyze}
           >
-            {isAnalyzing ? 'جارٍ تحليل العقد...' : 'ابدأ التحليل'}
+            {isAnalyzing ? (en ? 'Analyzing contract...' : 'جارٍ تحليل العقد...') : (en ? 'Start analysis' : 'ابدأ التحليل')}
             {!isAnalyzing && <span aria-hidden="true">←</span>}
           </button>
 
-          <p>تأكد من اختيار نسخة واضحة وكاملة من العقد.</p>
+          <p>{en ? 'Choose a clear and complete copy of the contract.' : 'تأكد من اختيار نسخة واضحة وكاملة من العقد.'}</p>
         </div>
       </section>
     </main>

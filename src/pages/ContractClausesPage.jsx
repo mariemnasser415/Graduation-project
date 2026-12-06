@@ -30,6 +30,30 @@ const englishContractNames = {
   confidentiality: 'Confidentiality agreement',
   other: 'Other agreement',
 }
+const englishSectionTitles = {
+  'بيانات العقار': 'Property details', 'مدة الإيجار والقيمة': 'Lease term and rent',
+  'الشروط والالتزامات': 'Terms and obligations', 'بيانات العين والنشاط التجاري': 'Premises and business activity',
+  'الالتزامات والشروط': 'Obligations and terms', 'بيانات الوحدة والأثاث': 'Unit and furniture details',
+  'بيانات المبيع': 'Item for sale', 'الثمن والسداد والتسليم': 'Price, payment, and delivery',
+  'الضمانات والالتزامات': 'Warranties and obligations', 'طبيعة العمل': 'Job description',
+  'الأجر ومواعيد العمل': 'Pay and working hours', 'الالتزامات وإنهاء العلاقة': 'Obligations and termination',
+  'تفاصيل الخدمة': 'Service details', 'المقابل المالي وطريقة التنفيذ': 'Fees and delivery method',
+  'المسؤوليات والشروط': 'Responsibilities and terms', 'موضوع الشراكة': 'Partnership purpose',
+  'رأس المال والحصص': 'Capital and shares', 'الإدارة واتخاذ القرارات': 'Management and decisions',
+  'المعلومات والغرض من الإفصاح': 'Information and disclosure purpose', 'مدة الالتزام والاستخدام': 'Confidentiality period and use',
+  'موضوع الاتفاق': 'Agreement subject', 'التزامات وشروط الطرفين': 'Party obligations and terms',
+}
+const englishOptions = {
+  'سكن خاص': 'Private residence', 'سكن عائلي': 'Family residence', 'غرض آخر': 'Other purpose',
+  'شهريًا': 'Monthly', 'كل ثلاثة أشهر': 'Every three months', 'نصف سنوي': 'Twice a year', 'سنويًا': 'Annually',
+  'حسب اتفاق الطرفين': 'As agreed by the parties', 'حسب الاتفاق': 'As agreed', 'أسبوعيًا': 'Weekly', 'يوميًا': 'Daily',
+  'نقدًا بإيصال': 'Cash with receipt', 'نقدًا': 'Cash', 'تحويل بنكي': 'Bank transfer', 'محفظة إلكترونية': 'Digital wallet',
+  'طريقة أخرى': 'Other method', 'أخرى': 'Other', 'بموافقة كتابية من المؤجر': 'With the landlord’s written consent',
+  'غير مسموح': 'Not permitted', 'وفق اتفاق مكتوب آخر': 'As stated in another written agreement',
+  'مدة الإيجار بالكامل': 'For the full lease term', 'دفعات': 'Installments', 'محدد المدة': 'Fixed term',
+  'غير محدد المدة': 'Open-ended', 'حسب الاتفاق وبعد المراجعة القانونية': 'As agreed and after legal review',
+  'دفعة واحدة': 'One payment', 'بعد التسليم': 'After delivery', 'حسب مراحل التنفيذ': 'By delivery milestones',
+}
 
 // تعريف الحقول الخاصة بكل نوع عقد
 const contractSections = {
@@ -437,7 +461,7 @@ function ContractClausesPage() {
             <option value="">{isEnglish ? 'Choose' : 'اختاري'}</option>
             {field.options.map((option) => (
               <option value={option} key={option}>
-                {option}
+                {isEnglish ? englishOptions[option] || option : option}
               </option>
             ))}
           </select>
@@ -499,7 +523,7 @@ function ContractClausesPage() {
           {sections.map((section, index) => (
             <section className="clauses-section" key={section.title}>
               <h2 className="clauses-section-title">
-                {index + 1}. {isEnglish ? `Section ${index + 1}` : section.title}
+                {index + 1}. {isEnglish ? englishSectionTitles[section.title] || `Section ${index + 1}` : section.title}
               </h2>
 
               <div className="clauses-fields-grid">

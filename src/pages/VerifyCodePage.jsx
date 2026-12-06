@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { authService } from '../Services/authservice'
 import { addNotification } from '../Services/notifications'
+import { useLanguage } from '../LanguageContext'
 import './Common.css'
 import './VerifyCodePage.css'
 
@@ -16,6 +17,8 @@ function formatTime(total) {
 
 function VerifyCodePage() {
   const navigate = useNavigate()
+  const { language } = useLanguage()
+  const en = language === 'en'
   const { state } = useLocation()
   const email = state?.email
 
@@ -90,7 +93,7 @@ function VerifyCodePage() {
     const code = digits.join('')
 
     if (code.length < CODE_LENGTH) {
-      setError(`اكتب الرمز كاملًا (${CODE_LENGTH} أرقام)`)
+      setError(en ? `Enter all ${CODE_LENGTH} digits.` : `اكتب الرمز كاملًا (${CODE_LENGTH} أرقام)`)
       return
     }
 
@@ -98,10 +101,10 @@ function VerifyCodePage() {
     setError('')
     try {
       await authService.verifyCode({ email, code })
-      addNotification('تم التحقق من الرمز بنجاح.')
+      addNotification(en ? 'Code verified successfully.' : 'تم التحقق من الرمز بنجاح.')
       navigate('/reset-password', { state: { email, code }, replace: true })
     } catch (err) {
-      setError(err.message || 'رمز التحقق غير صحيح.')
+      setError(err.message || (en ? 'The verification code is incorrect.' : 'رمز التحقق غير صحيح.'))
     } finally {
       setLoading(false)
     }
@@ -119,24 +122,24 @@ function VerifyCodePage() {
     try {
       await authService.forgotPassword({ email })
       setSecondsLeft(RESEND_SECONDS)
-      setInfo('تم إرسال رمز جديد إلى بريدك الإلكتروني')
-      addNotification('تم طلب إعادة إرسال رمز التحقق.')
+      setInfo(en ? 'A new code was sent to your email.' : 'تم إرسال رمز جديد إلى بريدك الإلكتروني')
+      addNotification(en ? 'A new verification code was requested.' : 'تم طلب إعادة إرسال رمز التحقق.')
     } catch (err) {
-      setError(err.message || 'تعذر إعادة إرسال الرمز.')
+      setError(err.message || (en ? 'Could not resend the code.' : 'تعذر إعادة إرسال الرمز.'))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="app-page verify-screen">
+    <div className="app-page verify-screen" dir={en ? 'ltr' : 'rtl'}>
       <form className="app-container" onSubmit={handleSubmit} noValidate>
         <div className="app-header">
           <button
             type="button"
             className="back-btn"
             onClick={() => navigate(-1)}
-            aria-label="رجوع"
+            aria-label={en ? 'Back' : 'رجوع'}
           >
             <svg
               width="22"
@@ -151,11 +154,11 @@ function VerifyCodePage() {
               <path d="M9 6l6 6-6 6" />
             </svg>
           </button>
-          <h1 className="app-title">إدخال رمز التحقق</h1>
+          <h1 className="app-title">{en ? 'Enter verification code' : 'إدخال رمز التحقق'}</h1>
         </div>
 
         <p className="app-subtitle">
-          أرسلنا رمزًا من {CODE_LENGTH} أرقام إلى بريدك الإلكتروني.
+          {en ? `We sent a ${CODE_LENGTH}-digit code to your email.` : `أرسلنا رمزًا من ${CODE_LENGTH} أرقام إلى بريدك الإلكتروني.`}
         </p>
         <p className="verify-email" dir="ltr">
           {email}
@@ -189,7 +192,7 @@ function VerifyCodePage() {
               onKeyDown={(event) => handleKeyDown(index, event)}
               onFocus={(event) => event.target.select()}
               disabled={loading}
-              aria-label={`الرقم ${index + 1} من ${CODE_LENGTH}`}
+              aria-label={en ? `Digit ${index + 1} of ${CODE_LENGTH}` : `الرقم ${index + 1} من ${CODE_LENGTH}`}
               autoFocus={index === 0}
             />
           ))}
@@ -198,7 +201,7 @@ function VerifyCodePage() {
         <p className="verify-timer">
           {secondsLeft > 0 ? (
             <>
-              إعادة إرسال الرمز بعد{' '}
+              {en ? 'Resend code in ' : 'إعادة إرسال الرمز بعد '}
               <span dir="ltr">{formatTime(secondsLeft)}</span>
             </>
           ) : (
@@ -208,13 +211,13 @@ function VerifyCodePage() {
               onClick={handleResend}
               disabled={loading}
             >
-              إعادة إرسال الرمز
+              {en ? 'Resend code' : 'إعادة إرسال الرمز'}
             </button>
           )}
         </p>
 
         <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'جاري التحقق...' : 'تحقق'}
+          {loading ? (en ? 'Verifying...' : 'جاري التحقق...') : (en ? 'Verify' : 'تحقق')}
         </button>
 
         <button
@@ -223,7 +226,7 @@ function VerifyCodePage() {
           onClick={() => navigate('/forgot-password')}
           disabled={loading}
         >
-          العودة
+          {en ? 'Back' : 'العودة'}
         </button>
       </form>
     </div>

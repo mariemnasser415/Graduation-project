@@ -7,6 +7,7 @@ import {
   validateConfirm,
 } from '../Services/validators'
 import { addNotification } from '../Services/notifications'
+import { useLanguage } from '../LanguageContext'
 import './RegisterPage.css'
 
 function Field({ id, label, error, children }) {
@@ -25,6 +26,8 @@ function Field({ id, label, error, children }) {
 
 function RegisterPage() {
   const navigate = useNavigate()
+  const { language } = useLanguage()
+  const en = language === 'en'
 
   const [values, setValues] = useState({
     fullName: '',
@@ -37,10 +40,10 @@ function RegisterPage() {
   const [loading, setLoading] = useState(false)
 
   const validators = {
-    fullName: () => validateFullName(values.fullName),
-    identifier: () => validateIdentifier(values.identifier),
-    password: () => validatePassword(values.password),
-    confirm: () => validateConfirm(values.password, values.confirm),
+    fullName: () => validateFullName(values.fullName, language),
+    identifier: () => validateIdentifier(values.identifier, language),
+    password: () => validatePassword(values.password, language),
+    confirm: () => validateConfirm(values.password, values.confirm, language),
   }
 
   const handleChange = (name) => (e) => {
@@ -78,7 +81,7 @@ function RegisterPage() {
       )
 
       if (accountExists) {
-        setServerError('هذا البريد الإلكتروني أو الرقم مسجل بالفعل.')
+        setServerError(en ? 'This email or phone number is already registered.' : 'هذا البريد الإلكتروني أو الرقم مسجل بالفعل.')
         return
       }
 
@@ -92,10 +95,10 @@ function RegisterPage() {
       localStorage.setItem('users', JSON.stringify(users))
       localStorage.setItem('user', JSON.stringify(newUser))
 
-      addNotification('تم إنشاء حسابك بنجاح.')
+      addNotification(en ? 'Your account has been created.' : 'تم إنشاء حسابك بنجاح.')
       navigate('/dashboard', { replace: true })
     } catch {
-      setServerError('تعذر إنشاء الحساب. حاولي مرة أخرى.')
+      setServerError(en ? 'Could not create the account. Please try again.' : 'تعذر إنشاء الحساب. حاولي مرة أخرى.')
     } finally {
       setLoading(false)
     }
@@ -113,7 +116,7 @@ function RegisterPage() {
   })
 
   return (
-    <div className="register-page">
+    <div className="register-page" dir={en ? 'ltr' : 'rtl'}>
       <div className="register-container">
         <div className="register-header">
           <div className="icon-box" aria-hidden="true">
@@ -132,7 +135,7 @@ function RegisterPage() {
             </svg>
           </div>
 
-          <h1 className="register-title">إنشاء حساب جديد</h1>
+          <h1 className="register-title">{en ? 'Create a new account' : 'إنشاء حساب جديد'}</h1>
         </div>
 
         <form className="register-form" onSubmit={handleSubmit} noValidate>
@@ -142,18 +145,18 @@ function RegisterPage() {
             </div>
           )}
 
-          <Field id="fullName" label="الاسم كامل" error={errors.fullName}>
+          <Field id="fullName" label={en ? 'Full name' : 'الاسم كامل'} error={errors.fullName}>
             <input
               {...inputProps('fullName')}
               type="text"
-              placeholder="الاسم"
+              placeholder={en ? 'Your name' : 'الاسم'}
               autoComplete="name"
             />
           </Field>
 
           <Field
             id="identifier"
-            label="البريد الإلكتروني أو الرقم"
+            label={en ? 'Email or phone number' : 'البريد الإلكتروني أو الرقم'}
             error={errors.identifier}
           >
             <input
@@ -166,26 +169,26 @@ function RegisterPage() {
           </Field>
 
           <div className="register-row">
-            <Field id="password" label="كلمة السر" error={errors.password}>
+            <Field id="password" label={en ? 'Password' : 'كلمة السر'} error={errors.password}>
               <input
                 {...inputProps('password')}
                 type="password"
                 dir="ltr"
-                placeholder="8 أحرف على الأقل"
+                placeholder={en ? 'At least 8 characters' : '8 أحرف على الأقل'}
                 autoComplete="new-password"
               />
             </Field>
 
             <Field
               id="confirm"
-              label="تأكيد كلمة السر"
+              label={en ? 'Confirm password' : 'تأكيد كلمة السر'}
               error={errors.confirm}
             >
               <input
                 {...inputProps('confirm')}
                 type="password"
                 dir="ltr"
-                placeholder="أعد كتابتها"
+                placeholder={en ? 'Re-enter password' : 'أعد كتابتها'}
                 autoComplete="new-password"
               />
             </Field>
@@ -195,13 +198,13 @@ function RegisterPage() {
             {loading && (
               <span className="register-spinner" aria-hidden="true" />
             )}
-            {loading ? 'جاري إنشاء الحساب...' : 'إنشاء الحساب'}
+            {loading ? (en ? 'Creating account...' : 'جاري إنشاء الحساب...') : (en ? 'Create account' : 'إنشاء الحساب')}
           </button>
         </form>
 
         <p className="register-footer">
-          <span>لديك حساب بالفعل؟</span>
-          <Link to="/login">تسجيل الدخول</Link>
+          <span>{en ? 'Already have an account?' : 'لديك حساب بالفعل؟'}</span>
+          <Link to="/login">{en ? 'Sign in' : 'تسجيل الدخول'}</Link>
         </p>
       </div>
     </div>
