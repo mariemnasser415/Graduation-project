@@ -1,0 +1,132 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-background);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  width: 240px;
+  height: 100vh;
+  flex-shrink: 0;
+  padding: 24px 16px;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border);
+}
+
+.sidebar-brand {
+  display: flex;
+  width: 100%;
+  max-width: 220px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 32px;
+  padding: 6px;
+  overflow: visible;
+  text-decoration: none;
+}
+
+.sidebar-brand img {
+  display: block;
+  width: 100%;
+  max-height: 130px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgb(55 37 14 / 28%));
+  transition: transform 250ms ease, filter 250ms ease;
+}
+
+.sidebar-brand:hover img {
+  transform: translateY(-4px) scale(1.06);
+  filter: drop-shadow(0 8px 12px rgb(154 119 56 / 45%));
+}
+
+.sidebar-brand:active img {
+  transform: scale(0.98);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-nav a {
+  padding: 12px;
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.sidebar-nav a:hover {
+  transform: translateX(-5px);
+}
+
+.sidebar-nav a.active {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.sidebar-nav a:focus-visible,
+.sidebar-brand:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.layout-content {
+  min-width: 0;
+  max-width: 1100px;
+  flex: 1;
+  padding: 32px;
+}
+
+@media (max-width: 700px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    padding: 12px 16px;
+    border-left: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sidebar-brand {
+    max-width: 180px;
+    margin: 0 auto 12px;
+  }
+
+  .sidebar-brand img {
+    max-height: 70px;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .sidebar-nav a {
+    padding: 9px 10px;
+    font-size: 14px;
+  }
+
+  .layout-content {
+    padding: 20px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-brand img,
+  .sidebar-nav a {
+    transition: none;
+  }
+}

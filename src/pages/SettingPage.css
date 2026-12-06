@@ -1,0 +1,124 @@
+.settings-card {
+  padding: 4px 24px;
+}
+
+.settings-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 20px;
+  text-align: right;
+  text-decoration: none;
+}
+
+/* شكل روابط الإعدادات */
+a.settings-row,
+a.settings-row:visited {
+  color: var(--text);
+  text-decoration: none;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+/* تكبير الصف عند مرور الماوس */
+a.settings-row:hover {
+  color: var(--brand);
+  text-decoration: none;
+  transform: scale(1.03);
+}
+
+button.settings-row {
+  cursor: pointer;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+button.settings-row:hover {
+  color: var(--brand);
+  transform: scale(1.03);
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--line);
+}
+
+/* صف اللغة ليس رابطًا */
+div.settings-row {
+  cursor: default;
+}
+
+.settings-row label {
+  cursor: default;
+}
+
+/* قائمة اللغة */
+.settings-value {
+  max-width: 160px;
+  padding: 6px 28px 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 17px;
+  text-align: end;
+  cursor: pointer;
+}
+
+.settings-value:hover {
+  border-color: var(--line);
+}
+
+.settings-value:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* زر تسجيل الخروج */
+.logout-button {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 16px 20px;
+  border: none;
+  border-radius: 12px;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.logout-button:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.logout-button:focus-visible,
+button.settings-row:focus-visible,
+a.settings-row:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .settings-card {
+    padding: 4px 18px;
+  }
+
+  .settings-row {
+    font-size: 18px;
+  }
+
+  .settings-value {
+    max-width: 130px;
+    font-size: 16px;
+  }
+}

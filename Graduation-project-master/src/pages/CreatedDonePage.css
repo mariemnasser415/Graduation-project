@@ -1,0 +1,103 @@
+
+.contract-created-page {
+  direction: rtl;
+  min-height: 80vh;
+  padding: 35px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #382a19;
+  background:
+    radial-gradient(ellipse at 18% 15%, rgb(183 146 79 / 13%), transparent 32%),
+    radial-gradient(ellipse at 86% 88%, rgb(112 82 31 / 9%), transparent 34%),
+    #f3efe8;
+}
+
+.success-card {
+  width: 100%;
+  max-width: 550px;
+  padding: 45px 30px;
+  background: rgb(255 255 255 / 92%);
+  border: 1px solid rgb(164 132 73 / 28%);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgb(57 41 25 / 10%);
+  text-align: center;
+}
+
+.success-icon {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #b99a5a;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #80602d, #4e391a);
+  color: #fff;
+  font-size: 42px;
+  font-weight: bold;
+  box-shadow: 0 7px 16px rgb(78 57 26 / 22%);
+}
+
+.success-card h1 {
+  margin-bottom: 15px;
+  font-size: 27px;
+  color: #382a19;
+}
+
+.success-card p {
+  margin-bottom: 28px;
+  color: #75664f;
+  line-height: 1.9;
+}
+
+.success-card .contract-primary-btn,
+.success-card .contract-secondary-btn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* الأزرار */
+
+.contract-primary-btn,
+.contract-secondary-btn {
+  min-height: 45px;
+  padding: 11px 22px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: 180ms ease;
+}
+
+.contract-primary-btn {
+  border: 1px solid #725523;
+  background: linear-gradient(135deg, #80602d, #523b1b);
+  color: #fff;
+  box-shadow: 0 8px 18px rgb(82 59 27 / 20%);
+  font-weight: 700;
+}
+
+.contract-primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgb(82 59 27 / 28%);
+}
+
+.contract-secondary-btn {
+  border: 1px solid #d8c9aa;
+  background: #f3efe8;
+  color: #523b1b;
+}
+
+.contract-secondary-btn:hover {
+  background: #e9dfce;
+}
+
+@media (max-width: 600px) {
+  .success-card {
+    padding: 35px 22px;
+    border-radius: 21px;
+  }
+}
