@@ -169,7 +169,7 @@ function PartyInfoPage() {
           )}
 
           <label className="tenant-field">
-            الاسم بالكامل
+            <span>الاسم بالكامل <span className="required-mark" aria-hidden="true">*</span></span>
             <input
               type="text"
               value={form.fullName}
@@ -184,7 +184,7 @@ function PartyInfoPage() {
           </label>
 
           <label className="tenant-field">
-            رقم الهوية (14 رقمًا)
+            <span>رقم الهوية (14 رقمًا) <span className="required-mark" aria-hidden="true">*</span></span>
             <input
               type="text"
               value={form.identityNumber}
@@ -198,7 +198,7 @@ function PartyInfoPage() {
           </label>
 
           <label className="tenant-field">
-            رقم الهاتف
+            <span>رقم الهاتف <span className="required-mark" aria-hidden="true">*</span></span>
             <input
               type="tel"
               dir="ltr"
@@ -229,7 +229,7 @@ function PartyInfoPage() {
           </label>
 
           <label className="tenant-field">
-            العنوان
+            <span>العنوان <span className="required-mark" aria-hidden="true">*</span></span>
             <textarea
               value={form.address}
               onChange={(event) => update('address', event.target.value)}

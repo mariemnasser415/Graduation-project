@@ -116,7 +116,7 @@ function LandlordInfoPage() {
           </label>
 
           <label className="tenant-field">
-            {t('fullName')}
+            <span>{t('fullName')} <span className="required-mark" aria-hidden="true">*</span></span>
             <input
               name="fullName"
               value={form.fullName}
@@ -142,7 +142,7 @@ function LandlordInfoPage() {
           </label>
 
           <label className="tenant-field">
-            رقم الهوية (14 رقمًا)
+            <span>رقم الهوية (14 رقمًا) <span className="required-mark" aria-hidden="true">*</span></span>
             <input
               name="identityNumber"
               maxLength={14}
@@ -156,7 +156,7 @@ function LandlordInfoPage() {
           </label>
 
           <label className="tenant-field">
-            {t('phone')}
+            <span>{t('phone')} <span className="required-mark" aria-hidden="true">*</span></span>
             <input
               name="phone"
               type="tel"
@@ -185,7 +185,7 @@ function LandlordInfoPage() {
           </label>
 
           <label className="tenant-field">
-            {t('landlordAddress')}
+            <span>{t('landlordAddress')} <span className="required-mark" aria-hidden="true">*</span></span>
             <textarea
               name="address"
               value={form.address}

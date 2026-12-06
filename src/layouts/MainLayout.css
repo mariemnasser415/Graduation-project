@@ -110,13 +110,17 @@
 
   .sidebar-nav {
     flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
 
   .sidebar-nav a {
+    flex: 0 0 auto;
     padding: 9px 10px;
     font-size: 14px;
+    white-space: nowrap;
   }
 
   .layout-content {

@@ -21,11 +21,42 @@ function PartyFields({ title, party, errors = {}, onChange, prefix }) {
       <legend>{title}</legend>
 
       <label className="tenant-field">
-        الاسم بالكامل
+        <span>الاسم بالكامل <span className="required-mark" aria-hidden="true">*</span></span>
         <input
+          type="text"
           value={party.fullName}
+          onChange={(event) => onChange('fullName', event.target.value)}
+          placeholder="اكتبي الاسم كما يظهر في الهوية"
+          autoComplete="name"
+          required
+          aria-invalid={Boolean(errors.fullName)}
+          aria-describedby={errors.fullName ? `${prefix}-fullName-error` : undefined}
+        />
+        {errors.fullName && <small id={`${prefix}-fullName-error`} className="field-error" role="alert">{errors.fullName}</small>}
+      </label>
+
+      <label className="tenant-field">
+        الجنسية
+        <input
+          type="text"
+          value={party.nationality}
+          onChange={(event) => onChange('nationality', event.target.value)}
+          placeholder="مثال: مصرية"
+          autoComplete="country-name"
+          aria-invalid={Boolean(errors.nationality)}
+          aria-describedby={errors.nationality ? `${prefix}-nationality-error` : undefined}
+        />
+        {errors.nationality && <small id={`${prefix}-nationality-error`} className="field-error" role="alert">{errors.nationality}</small>}
+      </label>
+
+      <label className="tenant-field">
+        <span>رقم الهوية (14 رقمًا) <span className="required-mark" aria-hidden="true">*</span></span>
+        <input
+          type="text"
+          maxLength={14}
+          value={party.identityNumber}
           onChange={(event) => onChange('identityNumber', normalizeDigits(event.target.value))}
-          placeholder="أدخلي رقم الوثيقة"
+          placeholder="أدخلي رقم الهوية"
           required
           aria-invalid={Boolean(errors.identityNumber)}
           aria-describedby={errors.identityNumber ? `${prefix}-identityNumber-error` : undefined}
@@ -34,7 +65,7 @@ function PartyFields({ title, party, errors = {}, onChange, prefix }) {
       </label>
 
       <label className="tenant-field">
-        رقم الهاتف
+        <span>رقم الهاتف <span className="required-mark" aria-hidden="true">*</span></span>
         <input
           type="tel"
           dir="ltr"
@@ -78,7 +109,7 @@ function PartyFields({ title, party, errors = {}, onChange, prefix }) {
       </label>
 
       <label className="tenant-field">
-        عنوان السكن
+        <span>عنوان السكن <span className="required-mark" aria-hidden="true">*</span></span>
         <textarea
           value={party.address}
           onChange={(event) => onChange('address', event.target.value)}
