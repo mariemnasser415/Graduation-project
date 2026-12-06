@@ -14,6 +14,15 @@ const englishSuggestions = [
   'What is the notice period?',
   'When is the deposit returned?',
 ]
+const englishChatLabels = {
+  'محادثة جديدة': 'New chat',
+  'محادثتي السابقة': 'Previous chat',
+  'هل يجوز رفع الإيجار؟': 'Can the rent be increased?',
+  'ما مدة الإخطار؟': 'What is the notice period?',
+  'متى يرد التأمين؟': 'When is the deposit returned?',
+  'قانون الإيجارات': 'Egyptian rental law',
+  'مادة 18': 'Article 18',
+}
 
 const STORAGE_KEY = 'legallens_chat_conversations'
 const CURRENT_CHAT_KEY = 'legallens_current_chat'
@@ -95,9 +104,19 @@ function ChatPage() {
 
   function displayMessageText(message) {
     if (!en) return message.text
+    if (englishChatLabels[message.text]) return englishChatLabels[message.text]
     if (message.text === welcomeMessage.text) return 'Hello! Ask me about a clause in your contract or Egyptian law.'
     if (message.text === 'هذا رد تجريبي. سيظهر هنا الجواب الحقيقي بعد ربط الـ AI.') return 'This is a sample response. The full answer will appear when the AI service is connected.'
     return message.text
+  }
+
+  function displayConversationTitle(title) {
+    return en ? englishChatLabels[title] || title : title
+  }
+
+  function displaySource(source) {
+    if (!en) return `${source.title} - ${source.article}`
+    return `${englishChatLabels[source.title] || source.title} - ${englishChatLabels[source.article] || source.article}`
   }
 
   useEffect(() => {
@@ -350,10 +369,10 @@ function ChatPage() {
                       setReplyTo(null)
                       setOpenMenuId(null)
                     }}
-                    title={conversation.title}
+                    title={displayConversationTitle(conversation.title)}
                   >
                     {conversation.pinned && <span>📌 </span>}
-                    {conversation.title}
+                    {displayConversationTitle(conversation.title)}
                   </button>
 
                   <div className="conversation-menu-wrapper">
@@ -426,7 +445,7 @@ function ChatPage() {
               <div className={`bubble bubble-${msg.role}`}>
                 {msg.replyTo && (
                   <div className="message-reply-reference">
-                    {en ? 'Reply to: ' : 'رد على: '}{msg.replyTo.text}
+                    {en ? 'Reply to: ' : 'رد على: '}{displayMessageText(msg.replyTo)}
                   </div>
                 )}
 
@@ -436,8 +455,8 @@ function ChatPage() {
                   <div className="bubble-sources">
                     {en ? 'Sources: ' : 'المصادر: '}
                     {msg.sources
-                      .map((source) => `${source.title} - ${source.article}`)
-                      .join('، ')}
+                      .map(displaySource)
+                      .join(en ? ', ' : '، ')}
                   </div>
                 )}
               </div>
@@ -481,7 +500,7 @@ function ChatPage() {
         <form className="chat-input-row" onSubmit={handleSubmit}>
           {replyTo && (
             <div className="reply-preview">
-              <span>{en ? 'Reply to: ' : 'الرد على: '}{replyTo.text}</span>
+              <span>{en ? 'Reply to: ' : 'الرد على: '}{displayMessageText(replyTo)}</span>
 
               <button type="button" onClick={() => setReplyTo(null)}>
                 {en ? 'Cancel' : 'إلغاء'}
