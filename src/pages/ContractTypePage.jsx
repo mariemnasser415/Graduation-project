@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useLanguage } from '../LanguageContext'
 import './Common.css'
 import './TenantInfoPage.css'
 
 function ContractTypePage() {
   const navigate = useNavigate()
+  const { language, t } = useLanguage()
 
   const [contractType, setContractType] = useState(
     () => localStorage.getItem('contractType') || '',
@@ -19,12 +21,12 @@ function ContractTypePage() {
     setError('')
 
     if (!contractType) {
-      setError('اختاري نوع العقد أولًا.')
+      setError(t('chooseContractType'))
       return
     }
 
     if (contractType === 'other' && !otherContractType.trim()) {
-      setError('اكتبي نوع العقد.')
+      setError(t('enterContractType'))
       return
     }
 
@@ -38,28 +40,28 @@ function ContractTypePage() {
   }
 
   return (
-    <main className="app-page tenant-page" dir="rtl">
+    <main className="app-page tenant-page" dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <section className="app-container tenant-container">
         <header className="app-header">
           <button
             type="button"
             className="back-btn"
             onClick={() => navigate(-1)}
-            aria-label="رجوع"
+            aria-label={t('back')}
           >
             ‹
           </button>
 
-          <h1 className="app-title">اختيار نوع العقد</h1>
+          <h1 className="app-title">{t('contractTypeTitle')}</h1>
         </header>
 
         <p className="tenant-description">
-          اختاري نوع العقد قبل إدخال بيانات الأطراف.
+          {t('contractTypeDesc')}
         </p>
 
         <form className="card tenant-form" onSubmit={handleSubmit} noValidate>
           <label className="tenant-field" htmlFor="contractType">
-            نوع العقد
+            {t('contractTypeLabel')}
             <select
               id="contractType"
               value={contractType}
@@ -69,22 +71,22 @@ function ContractTypePage() {
               }}
               required
             >
-              <option value="">اختاري نوع العقد</option>
-              <option value="residential">إيجار سكني</option>
-              <option value="commercial">إيجار تجاري</option>
-              <option value="furnished">إيجار مفروش</option>
-              <option value="sale">عقد بيع</option>
-              <option value="employment">عقد عمل</option>
-              <option value="services">تقديم خدمات</option>
-              <option value="partnership">عقد شراكة</option>
-              <option value="confidentiality">اتفاقية سرية</option>
-              <option value="other">أخرى</option>
+              <option value="">{t('contractTypePlaceholder')}</option>
+              <option value="residential">{t('residentialLease')}</option>
+              <option value="commercial">{t('commercialLease')}</option>
+              <option value="furnished">{t('furnishedLease')}</option>
+              <option value="sale">{t('saleContract')}</option>
+              <option value="employment">{t('employmentContract')}</option>
+              <option value="services">{t('servicesContract')}</option>
+              <option value="partnership">{t('partnershipContract')}</option>
+              <option value="confidentiality">{t('confidentialityAgreement')}</option>
+              <option value="other">{t('other')}</option>
             </select>
           </label>
 
           {contractType === 'other' && (
             <label className="tenant-field" htmlFor="otherContractType">
-              اكتبي نوع العقد
+              {t('otherContractType')}
               <input
                 id="otherContractType"
                 type="text"
@@ -93,7 +95,7 @@ function ContractTypePage() {
                   setOtherContractType(event.target.value)
                   setError('')
                 }}
-                placeholder="مثال: عقد شراكة"
+                placeholder={t('otherContractTypePh')}
                 required
               />
             </label>
@@ -106,7 +108,7 @@ function ContractTypePage() {
           )}
 
           <button className="btn btn-primary" type="submit">
-            متابعة لبيانات الطرف الأول
+            {t('continueFirstParty')}
           </button>
         </form>
       </section>

@@ -4,69 +4,96 @@ export const normalizeDigits = (value) =>
   String(value ?? '')
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 1632))
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 1776))
-export const validateFullName = (v) =>
-  String(v ?? '').trim().length < 3 ? 'اكتب الاسم كاملًا، 3 أحرف على الأقل.' : ''
+export const validateFullName = (v, language = 'ar') =>
+  String(v ?? '').trim().length < 3
+    ? language === 'en'
+      ? 'Enter a full name with at least 3 characters.'
+      : 'اكتب الاسم كاملًا، 3 أحرف على الأقل.'
+    : ''
 
-export const validateEmail = (v, { required = false } = {}) => {
+export const validateEmail = (v, { required = false, language = 'ar' } = {}) => {
   const value = String(v ?? '').trim()
-  if (!value) return required ? 'البريد الإلكتروني مطلوب.' : ''
+  if (!value) {
+    if (!required) return ''
+    return language === 'en' ? 'Email address is required.' : 'البريد الإلكتروني مطلوب.'
+  }
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
     ? ''
-    : 'أدخل بريدًا إلكترونيًا صحيحًا.'
+    : language === 'en'
+      ? 'Enter a valid email address.'
+      : 'أدخل بريدًا إلكترونيًا صحيحًا.'
 }
 
-export const validateEgyptianPhone = (v, { required = true } = {}) => {
+export const validateEgyptianPhone = (v, { required = true, language = 'ar' } = {}) => {
   const value = String(v ?? '').trim()
-  if (!value) return required ? 'رقم الهاتف مطلوب.' : ''
+  if (!value) {
+    if (!required) return ''
+    return language === 'en' ? 'Phone number is required.' : 'رقم الهاتف مطلوب.'
+  }
   return /^01[0125]\d{8}$/.test(value)
     ? ''
-    : 'أدخل رقم هاتف مصري صحيحًا مكوّنًا من 11 رقمًا.'
+    : language === 'en'
+      ? 'Enter a valid 11-digit Egyptian mobile number.'
+      : 'أدخل رقم هاتف مصري صحيحًا مكوّنًا من 11 رقمًا.'
 }
 
-export const validateIdentityNumber = (v) => {
+export const validateIdentityNumber = (v, language = 'ar') => {
   const value = String(v ?? '')
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 1632))
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 1776))
 
   return /^\d{14}$/.test(value)
     ? ''
-    : 'رقم الهوية يجب أن يتكوّن من 14 رقمًا فقط.'
+    : language === 'en'
+      ? 'The national ID must contain exactly 14 digits.'
+      : 'رقم الهوية يجب أن يتكوّن من 14 رقمًا فقط.'
 }
-export const validateAddress = (v) =>
+export const validateAddress = (v, language = 'ar') =>
   String(v ?? '').trim().length >= 5
     ? ''
-    : 'اكتب عنوانًا كاملًا، 5 أحرف على الأقل.'
+    : language === 'en'
+      ? 'Enter a complete address with at least 5 characters.'
+      : 'اكتب عنوانًا كاملًا، 5 أحرف على الأقل.'
 
-export const validateNationality = (v) => {
+export const validateNationality = (v, language = 'ar') => {
   const value = String(v ?? '').trim()
   if (!value) return ''
   return /^[\p{L}][\p{L} -]{1,49}$/u.test(value)
     ? ''
-    : 'اكتب جنسية صحيحة من حرفين إلى 50 حرفًا.'
+    : language === 'en'
+      ? 'Enter a nationality using 2 to 50 letters.'
+      : 'اكتب جنسية صحيحة من حرفين إلى 50 حرفًا.'
 }
 
-export const validateOptionalText = (v, label) => {
+export const validateOptionalText = (v, label, language = 'ar') => {
   const value = String(v ?? '').trim()
-  return value && value.length < 2 ? `${label} يجب أن يكون حرفين على الأقل.` : ''
+  if (!value || value.length >= 2) return ''
+  return language === 'en'
+    ? `${label} must be at least 2 characters.`
+    : `${label} يجب أن يكون حرفين على الأقل.`
 }
 
-export function validateParty(party) {
+export function validateParty(party, language = 'ar') {
   return {
-    fullName: validateFullName(party.fullName),
-    nationality: validateNationality(party.nationality),
-    identityNumber: validateIdentityNumber(party.identityNumber),
-    phone: validateEgyptianPhone(party.phone),
-    email: validateEmail(party.email),
-    address: validateAddress(party.address),
-    occupation: validateOptionalText(party.occupation, 'المهنة'),
+    fullName: validateFullName(party.fullName, language),
+    nationality: validateNationality(party.nationality, language),
+    identityNumber: validateIdentityNumber(party.identityNumber, language),
+    phone: validateEgyptianPhone(party.phone, { language }),
+    email: validateEmail(party.email, { language }),
+    address: validateAddress(party.address, language),
+    occupation: validateOptionalText(party.occupation, language === 'en' ? 'Occupation' : 'المهنة', language),
   }
 }
 
-export const validateIdentifier = (v) => {
+export const validateIdentifier = (v, language = 'ar') => {
   const x = String(v ?? '').trim()
-  const isEmail = !validateEmail(x, { required: true })
+  const isEmail = !validateEmail(x, { required: true, language })
   const isPhone = !validateEgyptianPhone(x)
-  return isEmail || isPhone ? '' : 'اكتب بريد إلكتروني أو رقم موبايل صحيح'
+  return isEmail || isPhone
+    ? ''
+    : language === 'en'
+      ? 'Enter a valid email address or mobile number.'
+      : 'اكتب بريد إلكتروني أو رقم موبايل صحيح'
 }
 
 export const validatePassword = (v) =>

@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addNotification } from '../Services/notifications'
+import { useLanguage } from '../LanguageContext'
 import './Common.css'
 import './TenantInfoPage.css'
 import './ContractClausesPage.css'
@@ -17,6 +18,17 @@ const contractNames = {
   partnership: 'عقد شراكة',
   confidentiality: 'اتفاقية سرية معلومات',
   other: 'عقد اتفاق',
+}
+const englishContractNames = {
+  residential: 'Residential lease',
+  commercial: 'Commercial lease',
+  furnished: 'Furnished lease',
+  sale: 'Sale contract',
+  employment: 'Employment contract',
+  services: 'Services agreement',
+  partnership: 'Partnership agreement',
+  confidentiality: 'Confidentiality agreement',
+  other: 'Other agreement',
 }
 
 // تعريف الحقول الخاصة بكل نوع عقد
@@ -308,6 +320,8 @@ function readSavedClauses() {
 
 function ContractClausesPage() {
   const navigate = useNavigate()
+  const { language } = useLanguage()
+  const isEnglish = language === 'en'
 
   let savedParties = {}
 
@@ -324,8 +338,8 @@ function ContractClausesPage() {
 
   const contractName =
     contractType === 'other'
-      ? localStorage.getItem('otherContractType') || 'عقد آخر'
-      : contractNames[contractType] || 'عقد اتفاق'
+      ? localStorage.getItem('otherContractType') || (isEnglish ? 'Other agreement' : 'عقد آخر')
+      : (isEnglish ? englishContractNames[contractType] : contractNames[contractType]) || (isEnglish ? 'Agreement' : 'عقد اتفاق')
 
   const sections = contractSections[contractType] || contractSections.other
 
@@ -351,30 +365,30 @@ function ContractClausesPage() {
       for (const field of section.fields) {
         const value = String(form[field.name] ?? '').trim()
         if (field.required && !value) {
-          nextFieldErrors[field.name] = 'هذا الحقل مطلوب.'
+          nextFieldErrors[field.name] = isEnglish ? 'This field is required.' : 'هذا الحقل مطلوب.'
         } else if (field.type === 'select' && value && !field.options.includes(value)) {
-          nextFieldErrors[field.name] = 'اختاري قيمة من القائمة.'
+          nextFieldErrors[field.name] = isEnglish ? 'Choose an option from the list.' : 'اختاري قيمة من القائمة.'
         } else if (field.type === 'number' && value) {
           const amount = Number(value)
           if (!Number.isFinite(amount) || amount < 0 || (field.required && amount <= 0)) {
             nextFieldErrors[field.name] = field.required
-              ? 'أدخلي مبلغًا أكبر من صفر.'
-              : 'أدخلي مبلغًا صحيحًا موجبًا أو اتركي الحقل فارغًا.'
+              ? (isEnglish ? 'Enter an amount greater than zero.' : 'أدخلي مبلغًا أكبر من صفر.')
+              : (isEnglish ? 'Enter a positive amount or leave this field blank.' : 'أدخلي مبلغًا صحيحًا موجبًا أو اتركي الحقل فارغًا.')
           }
         } else if (field.type === 'date' && value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-          nextFieldErrors[field.name] = 'أدخلي تاريخًا صحيحًا.'
+          nextFieldErrors[field.name] = isEnglish ? 'Enter a valid date.' : 'أدخلي تاريخًا صحيحًا.'
         }
       }
     }
     setFieldErrors(nextFieldErrors)
     if (Object.keys(nextFieldErrors).length) {
-      setError('راجعي الحقول الموضحة قبل حفظ بنود العقد.')
+      setError(isEnglish ? 'Review the highlighted fields before saving the contract terms.' : 'راجعي الحقول الموضحة قبل حفظ بنود العقد.')
       return
     }
 
     if (form.startDate && form.endDate && form.endDate < form.startDate) {
-      setError('تاريخ نهاية العقد يجب أن يكون بعد تاريخ بدايته.')
-      setFieldErrors((current) => ({ ...current, endDate: 'اختاري تاريخًا بعد تاريخ البداية.' }))
+      setError(isEnglish ? 'The contract end date must be after its start date.' : 'تاريخ نهاية العقد يجب أن يكون بعد تاريخ بدايته.')
+      setFieldErrors((current) => ({ ...current, endDate: isEnglish ? 'Choose a date after the start date.' : 'اختاري تاريخًا بعد تاريخ البداية.' }))
       return
     }
 
@@ -388,11 +402,11 @@ function ContractClausesPage() {
 
       localStorage.setItem('contractClauses', JSON.stringify(clausesData))
 
-      addNotification('تم حفظ بنود العقد بنجاح.')
+      addNotification(isEnglish ? 'Contract terms saved successfully.' : 'تم حفظ بنود العقد بنجاح.')
 
       navigate('/contract-created')
     } catch {
-      setError('تعذر حفظ البنود. تأكدي من مساحة التخزين وحاولي مرة أخرى.')
+      setError(isEnglish ? 'Could not save the terms. Check available storage and try again.' : 'تعذر حفظ البنود. تأكدي من مساحة التخزين وحاولي مرة أخرى.')
     }
   }
 
@@ -402,7 +416,7 @@ function ContractClausesPage() {
 
     return (
       <label className="tenant-field" htmlFor={id} key={field.name}>
-        {field.label}
+        {isEnglish ? field.name.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase()) : field.label}
 
         {field.type === 'textarea' ? (
           <textarea
@@ -410,7 +424,7 @@ function ContractClausesPage() {
             rows={3}
             value={value}
             required={Boolean(field.required)}
-            placeholder={field.placeholder || ''}
+            placeholder={isEnglish ? '' : field.placeholder || ''}
             onChange={(event) => handleChange(field.name, event.target.value)}
           />
         ) : field.type === 'select' ? (
@@ -420,7 +434,7 @@ function ContractClausesPage() {
             required={Boolean(field.required)}
             onChange={(event) => handleChange(field.name, event.target.value)}
           >
-            <option value="">اختاري</option>
+            <option value="">{isEnglish ? 'Choose' : 'اختاري'}</option>
             {field.options.map((option) => (
               <option value={option} key={option}>
                 {option}
@@ -441,7 +455,7 @@ function ContractClausesPage() {
             step={field.type === 'number' ? '0.01' : undefined}
             value={value}
             required={Boolean(field.required)}
-            placeholder={field.placeholder || ''}
+            placeholder={isEnglish ? '' : field.placeholder || ''}
             onChange={(event) => handleChange(field.name, event.target.value)}
           />
         )}
@@ -451,29 +465,28 @@ function ContractClausesPage() {
   }
 
   return (
-    <main className="app-page tenant-page" dir="rtl">
+    <main className="app-page tenant-page" dir={isEnglish ? 'ltr' : 'rtl'}>
       <section className="app-container tenant-container">
         <header className="app-header">
           <button
             type="button"
             className="back-btn"
             onClick={() => navigate(-1)}
-            aria-label="رجوع"
+            aria-label={isEnglish ? 'Back' : 'رجوع'}
           >
             ‹
           </button>
 
-          <h1 className="app-title">بنود العقد</h1>
+          <h1 className="app-title">{isEnglish ? 'Contract terms' : 'بنود العقد'}</h1>
         </header>
 
         <div className="contract-type-summary">
-          <span>نوع العقد</span>
+          <span>{isEnglish ? 'Contract type' : 'نوع العقد'}</span>
           <strong>{contractName}</strong>
         </div>
 
         <p className="tenant-description">
-          أدخل تفاصيل الاتفاق والشروط الخاصة بهذا النوع من العقود.
-          الحقول المميزة بعلامة * مطلوبة.
+          {isEnglish ? 'Enter the agreement details and terms for this contract. Fields marked * are required.' : 'أدخل تفاصيل الاتفاق والشروط الخاصة بهذا النوع من العقود. الحقول المميزة بعلامة * مطلوبة.'}
         </p>
 
         <form className="card tenant-form clauses-form" onSubmit={handleSubmit} noValidate>
@@ -486,7 +499,7 @@ function ContractClausesPage() {
           {sections.map((section, index) => (
             <section className="clauses-section" key={section.title}>
               <h2 className="clauses-section-title">
-                {index + 1}. {section.title}
+                {index + 1}. {isEnglish ? `Section ${index + 1}` : section.title}
               </h2>
 
               <div className="clauses-fields-grid">
@@ -497,11 +510,11 @@ function ContractClausesPage() {
 
           <section className="clauses-section">
             <h2 className="clauses-section-title">
-              شروط إضافية
+              {isEnglish ? 'Additional terms' : 'شروط إضافية'}
             </h2>
 
             <label className="tenant-field" htmlFor="additionalTerms">
-              أي اتفاقات أو شروط إضافية بين الطرفين
+              {isEnglish ? 'Additional agreements or terms between the parties' : 'أي اتفاقات أو شروط إضافية بين الطرفين'}
               <textarea
                 id="additionalTerms"
                 rows={5}
@@ -509,22 +522,22 @@ function ContractClausesPage() {
                 onChange={(event) =>
                   handleChange('additionalTerms', event.target.value)
                 }
-                placeholder="اكتب أي شروط أخرى اتفق عليها الطرفان..."
+                placeholder={isEnglish ? 'Enter any other terms agreed by the parties...' : 'اكتب أي شروط أخرى اتفق عليها الطرفان...'}
               />
             </label>
           </section>
 
           <div className="clauses-legal-note">
-            <strong>تنبيه:</strong>
+            <strong>{isEnglish ? 'Note:' : 'تنبيه:'}</strong>
             <p>
-              هذه البيانات تُستخدم لإعداد مسودة العقد. يجب مراجعة الصياغة
-              القانونية والمستندات والاشتراطات المنطبقة وفق القانون المصري
-              بواسطة مختص قانوني قبل التوقيع أو الاعتماد.
+              {isEnglish
+                ? 'This information is used to prepare a contract draft. A legal professional should review the wording and supporting documents under Egyptian law before signing or relying on it.'
+                : 'هذه البيانات تُستخدم لإعداد مسودة العقد. يجب مراجعة الصياغة القانونية والمستندات والاشتراطات المنطبقة وفق القانون المصري بواسطة مختص قانوني قبل التوقيع أو الاعتماد.'}
             </p>
           </div>
 
           <button className="btn btn-primary" type="submit">
-            حفظ البنود ومتابعة
+            {isEnglish ? 'Save terms and continue' : 'حفظ البنود ومتابعة'}
           </button>
         </form>
       </section>

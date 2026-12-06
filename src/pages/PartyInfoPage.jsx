@@ -2,19 +2,20 @@ import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { addNotification } from '../Services/notifications'
 import { normalizeDigits, validateParty } from '../Services/validators'
+import { useLanguage } from '../LanguageContext'
 import './Common.css'
 import './TenantInfoPage.css'
 
-const roles = {
-  residential: ['المؤجر', 'المستأجر'],
-  commercial: ['المؤجر', 'المستأجر'],
-  furnished: ['المؤجر', 'المستأجر'],
-  sale: ['البائع', 'المشتري'],
-  employment: ['صاحب العمل', 'الموظف'],
-  services: ['مقدم الخدمة', 'العميل'],
-  partnership: ['الشريك الأول', 'الشريك الثاني'],
-  confidentiality: ['الطرف المفصح', 'الطرف المستلم'],
-  other: ['الطرف الأول', 'الطرف الثاني'],
+const roleKeys = {
+  residential: ['landlord', 'tenant'],
+  commercial: ['landlord', 'tenant'],
+  furnished: ['landlord', 'tenant'],
+  sale: ['seller', 'buyer'],
+  employment: ['employer', 'employee'],
+  services: ['serviceProvider', 'customer'],
+  partnership: ['partnerOne', 'partnerTwo'],
+  confidentiality: ['disclosingParty', 'receivingParty'],
+  other: ['firstParty', 'secondParty'],
 }
 
 const emptyParty = {
@@ -43,6 +44,7 @@ function normalize(value) {
 function PartyInfoPage() {
   const navigate = useNavigate()
   const { step } = useParams()
+  const { language, t } = useLanguage()
 
   const isFirst = step === 'first'
   const isSecond = step === 'second'
@@ -52,8 +54,8 @@ function PartyInfoPage() {
   const [fieldErrors, setFieldErrors] = useState({})
 
   const contractType = localStorage.getItem('contractType') || 'other'
-  const roleNames = roles[contractType] || roles.other
-  const role = isFirst ? roleNames[0] : roleNames[1]
+  const roleNames = roleKeys[contractType] || roleKeys.other
+  const role = t(isFirst ? roleNames[0] : roleNames[1])
   const fieldKey = isFirst ? 'firstParty' : 'secondParty'
 
   useEffect(() => {
@@ -74,7 +76,7 @@ function PartyInfoPage() {
       ...current,
       [name]:
         name === 'identityNumber' && /[^0-9]/.test(nextValue)
-          ? 'رقم الهوية يجب أن يحتوي على أرقام فقط.'
+          ? t('identityDigitsOnly')
           : '',
     }))
   }
@@ -91,10 +93,10 @@ function PartyInfoPage() {
       address: form.address.trim(),
     }
 
-    const validationErrors = validateParty(currentParty)
+    const validationErrors = validateParty(currentParty, language)
     setFieldErrors(validationErrors)
     if (Object.values(validationErrors).some(Boolean)) {
-      setError('راجع البيانات الموضحة قبل المتابعة.')
+      setError(t('reviewData'))
       return
     }
 
@@ -108,7 +110,7 @@ function PartyInfoPage() {
           normalize(firstParty.identityNumber)
 
         if (sameIdentity) {
-          setError('رقم الهوية مطابق للطرف الأول. أدخلي رقم هوية مختلفًا.')
+          setError(t('sameIdentity'))
           return
         }
       }
@@ -130,15 +132,15 @@ function PartyInfoPage() {
       localStorage.setItem('contractParties', JSON.stringify(contractParties))
       localStorage.removeItem('contractPartiesDraft')
 
-     addNotification('تم حفظ بيانات طرفي العقد بنجاح.')
+     addNotification(t('partiesSaved'))
      navigate('/contract-clauses')
     } catch {
-      setError('تعذر حفظ البيانات. حاول مرة أخرى.')
+      setError(t('partySaveError'))
     }
   }
 
   return (
-    <main className="app-page tenant-page" dir="rtl">
+    <main className="app-page tenant-page" dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <section className="app-container tenant-container">
         <header className="app-header">
           <button
@@ -147,18 +149,18 @@ function PartyInfoPage() {
             onClick={() =>
               navigate(isFirst ? '/contract-type' : '/party-info/first')
             }
-            aria-label="رجوع"
+            aria-label={t('back')}
           >
             ‹
           </button>
 
-          <h1 className="app-title">بيانات {role}</h1>
+          <h1 className="app-title">{language === 'en' ? `${role} details` : `بيانات ${role}`}</h1>
         </header>
 
         <p className="tenant-description">
           {isFirst
-            ? `أدخل بيانات ${role} للبدء، ثم انتقل للطرف الآخر.`
-            : `أدخل بيانات ${role} لإكمال أطراف العقد.`}
+            ? t('partyFirstDescription').replace('{role}', role)
+            : t('partySecondDescription').replace('{role}', role)}
         </p>
 
         <form className="card tenant-form" onSubmit={handleSubmit} noValidate>
@@ -169,12 +171,12 @@ function PartyInfoPage() {
           )}
 
           <label className="tenant-field">
-            <span>الاسم بالكامل <span className="required-mark" aria-hidden="true">*</span></span>
+            <span>{t('fullName')} <span className="required-mark" aria-hidden="true">*</span></span>
             <input
               type="text"
               value={form.fullName}
               onChange={(event) => update('fullName', event.target.value)}
-              placeholder="الاسم كما يظهر في الهوية"
+              placeholder={t('fullNamePh')}
               autoComplete="name"
               required
               aria-invalid={Boolean(fieldErrors.fullName)}
@@ -184,7 +186,7 @@ function PartyInfoPage() {
           </label>
 
           <label className="tenant-field">
-            <span>رقم الهوية (14 رقمًا) <span className="required-mark" aria-hidden="true">*</span></span>
+            <span>{t('identityNumber')} <span className="required-mark" aria-hidden="true">*</span></span>
             <input
               type="text"
               value={form.identityNumber}
@@ -198,13 +200,13 @@ function PartyInfoPage() {
           </label>
 
           <label className="tenant-field">
-            <span>رقم الهاتف <span className="required-mark" aria-hidden="true">*</span></span>
+            <span>{t('phone')} <span className="required-mark" aria-hidden="true">*</span></span>
             <input
               type="tel"
               dir="ltr"
               value={form.phone}
               onChange={(event) => update('phone', event.target.value)}
-              placeholder="01xxxxxxxxx"
+              placeholder={t('phonePh')}
               autoComplete="tel"
               required
               aria-invalid={Boolean(fieldErrors.phone)}
@@ -214,13 +216,13 @@ function PartyInfoPage() {
           </label>
 
           <label className="tenant-field">
-            البريد الإلكتروني
+            {t('email')}
             <input
               type="email"
               dir="ltr"
               value={form.email}
               onChange={(event) => update('email', event.target.value)}
-              placeholder="name@example.com"
+              placeholder={t('emailPh')}
               autoComplete="email"
               aria-invalid={Boolean(fieldErrors.email)}
               aria-describedby={fieldErrors.email ? `${fieldKey}-email-error` : undefined}
@@ -229,7 +231,7 @@ function PartyInfoPage() {
           </label>
 
           <label className="tenant-field">
-            <span>العنوان <span className="required-mark" aria-hidden="true">*</span></span>
+            <span>{t('address')} <span className="required-mark" aria-hidden="true">*</span></span>
             <textarea
               value={form.address}
               onChange={(event) => update('address', event.target.value)}
@@ -243,7 +245,7 @@ function PartyInfoPage() {
           </label>
 
           <button className="btn btn-primary" type="submit">
-            {isFirst ? 'التالي: بيانات الطرف الثاني' : 'حفظ ومتابعة'}
+            {isFirst ? t('nextSecondParty') : t('saveContinue')}
           </button>
         </form>
       </section>

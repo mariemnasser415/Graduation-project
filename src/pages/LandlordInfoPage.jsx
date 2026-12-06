@@ -18,7 +18,7 @@ const initialForm = {
 
 function LandlordInfoPage() {
   const navigate = useNavigate()
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
   const [form, setForm] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('contractLandlordData') || 'null')
@@ -35,7 +35,7 @@ function LandlordInfoPage() {
     const nextValue = name === 'identityNumber' ? normalizeDigits(value) : value
     const identityError =
       name === 'identityNumber' && /[^0-9]/.test(nextValue)
-        ? 'رقم الهوية يجب أن يحتوي على أرقام فقط.'
+        ? t('identityDigitsOnly')
         : ''
     setForm((current) => ({ ...current, [name]: nextValue }))
     setError('')
@@ -57,19 +57,19 @@ function LandlordInfoPage() {
     }
 
     const validationErrors = {
-      fullName: validateFullName(landlord.fullName),
-      nationality: validateNationality(landlord.nationality),
-      identityNumber: validateIdentityNumber(landlord.identityNumber),
-      phone: validateEgyptianPhone(landlord.phone),
-      email: validateEmail(landlord.email),
-      address: validateAddress(landlord.address),
+      fullName: validateFullName(landlord.fullName, language),
+      nationality: validateNationality(landlord.nationality, language),
+      identityNumber: validateIdentityNumber(landlord.identityNumber, language),
+      phone: validateEgyptianPhone(landlord.phone, { language }),
+      email: validateEmail(landlord.email, { language }),
+      address: validateAddress(landlord.address, language),
       capacity: ['owner', 'agent'].includes(landlord.capacity)
         ? ''
-        : 'اختاري صفة المؤجّر.',
+        : t('chooseCapacity'),
     }
     setFieldErrors(validationErrors)
     if (Object.values(validationErrors).some(Boolean)) {
-      setError('راجعي البيانات الموضحة قبل المتابعة.')
+      setError(t('reviewData'))
       return
     }
 
@@ -83,7 +83,7 @@ function LandlordInfoPage() {
   }
 
   return (
-    <main className="app-page tenant-page">
+    <main className="app-page tenant-page" dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <section className="app-container tenant-container">
         <header className="app-header">
           <button
@@ -142,7 +142,7 @@ function LandlordInfoPage() {
           </label>
 
           <label className="tenant-field">
-            <span>رقم الهوية (14 رقمًا) <span className="required-mark" aria-hidden="true">*</span></span>
+            <span>{t('identityNumber')} <span className="required-mark" aria-hidden="true">*</span></span>
             <input
               name="identityNumber"
               maxLength={14}
@@ -163,7 +163,7 @@ function LandlordInfoPage() {
               dir="ltr"
               value={form.phone}
               onChange={handleChange}
-              placeholder="01xxxxxxxxx"
+              placeholder={t('phonePh')}
               required
               aria-invalid={Boolean(fieldErrors.phone)}
             />

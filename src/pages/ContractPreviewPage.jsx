@@ -1,5 +1,6 @@
 
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '../LanguageContext';
 import './ContractPreviewPage.css';
 
 const contractNames = {
@@ -20,6 +21,24 @@ const partyFieldLabels = {
   phone: 'رقم الهاتف',
   email: 'البريد الإلكتروني',
   address: 'العنوان',
+};
+const englishContractNames = {
+  residential: 'Residential lease',
+  commercial: 'Commercial lease',
+  furnished: 'Furnished lease',
+  sale: 'Sale contract',
+  employment: 'Employment contract',
+  services: 'Services agreement',
+  partnership: 'Partnership agreement',
+  confidentiality: 'Confidentiality agreement',
+  other: 'Other agreement',
+};
+const englishPartyFieldLabels = {
+  fullName: 'Full name',
+  identityNumber: 'National ID number',
+  phone: 'Phone number',
+  email: 'Email address',
+  address: 'Address',
 };
 
 // أسماء البنود المعروفة، ولو ظهر حقل جديد هنحوّل اسمه تلقائيًا لعنوان مقروء.
@@ -134,6 +153,12 @@ function formatLabel(key) {
     .replace(/^./, (char) => char.toUpperCase());
 }
 
+function formatEnglishLabel(key) {
+  return key
+    .replace(/([A-Z])/g, ' $1')
+    .replace(/^./, (character) => character.toUpperCase());
+}
+
 function formatValue(value) {
   if (value === null || value === undefined || value === '') {
     return '—';
@@ -154,7 +179,7 @@ function formatValue(value) {
   return String(value);
 }
 
-function PartySection({ title, party }) {
+function PartySection({ title, party, isEnglish }) {
   if (!party) return null;
 
   return (
@@ -164,7 +189,7 @@ function PartySection({ title, party }) {
       <div className="preview-fields-grid">
         {Object.entries(party).map(([key, value]) => (
           <div className="preview-field" key={key}>
-            <span>{partyFieldLabels[key] || formatLabel(key)}</span>
+            <span>{isEnglish ? englishPartyFieldLabels[key] || formatEnglishLabel(key) : partyFieldLabels[key] || formatLabel(key)}</span>
             <p>{formatValue(value)}</p>
           </div>
         ))}
@@ -175,6 +200,8 @@ function PartySection({ title, party }) {
 
 function ContractPreviewPage() {
   const navigate = useNavigate();
+  const { language } = useLanguage();
+  const isEnglish = language === 'en';
 
   let parties = {};
   let clauses = {};
@@ -192,7 +219,11 @@ function ContractPreviewPage() {
     localStorage.getItem('contractType') ||
     'other';
 
-  const contractName =
+  const contractName = isEnglish
+    ? (contractType === 'other'
+        ? localStorage.getItem('otherContractType')
+        : englishContractNames[contractType]) || 'Contract'
+    :
     clauses.contractName ||
     (contractType === 'other'
       ? localStorage.getItem('otherContractType')
@@ -211,72 +242,75 @@ function ContractPreviewPage() {
     Object.keys(parties).length > 0 || clauseEntries.length > 0;
 
   return (
-    <div className="contract-preview-page" dir="rtl">
+    <div className="contract-preview-page" dir={isEnglish ? 'ltr' : 'rtl'}>
       <div className="preview-toolbar">
         <button
           className="contract-secondary-btn"
           onClick={() => navigate('/contract-created')}
         >
-          رجوع
+          {isEnglish ? 'Back' : 'رجوع'}
         </button>
 
         <button
           className="contract-primary-btn"
           onClick={() => window.print()}
         >
-          طباعة العقد / حفظ PDF
+          {isEnglish ? 'Print contract / Save as PDF' : 'طباعة العقد / حفظ PDF'}
         </button>
       </div>
 
       {!hasContractData ? (
         <div className="preview-empty">
-          <h2>لا توجد بيانات لعرض العقد</h2>
-          <p>يبدو أنه لم يتم حفظ بيانات العقد حتى الآن.</p>
+          <h2>{isEnglish ? 'No contract data to display' : 'لا توجد بيانات لعرض العقد'}</h2>
+          <p>{isEnglish ? 'Contract information has not been saved yet.' : 'يبدو أنه لم يتم حفظ بيانات العقد حتى الآن.'}</p>
           <button
             className="contract-primary-btn"
             onClick={() => navigate('/contract-clauses')}
           >
-            إدخال بنود العقد
+            {isEnglish ? 'Enter contract terms' : 'إدخال بنود العقد'}
           </button>
         </div>
       ) : (
         <article className="contract-document">
           <header className="contract-document-header">
             <h1>{contractName}</h1>
-            <p>معاينة بيانات العقد</p>
+            <p>{isEnglish ? 'Contract preview' : 'معاينة بيانات العقد'}</p>
           </header>
 
           <PartySection
-            title="بيانات الطرف الأول"
+            title={isEnglish ? 'First party details' : 'بيانات الطرف الأول'}
             party={parties.firstParty}
+            isEnglish={isEnglish}
           />
 
           <PartySection
-            title="بيانات الطرف الثاني"
+            title={isEnglish ? 'Second party details' : 'بيانات الطرف الثاني'}
             party={parties.secondParty}
+            isEnglish={isEnglish}
           />
 
           <section className="preview-section">
-            <h2>بنود وتفاصيل العقد</h2>
+            <h2>{isEnglish ? 'Contract terms and details' : 'بنود وتفاصيل العقد'}</h2>
 
             {clauseEntries.length > 0 ? (
               <div className="preview-fields-grid">
                 {clauseEntries.map(([key, value]) => (
                   <div className="preview-field" key={key}>
-                    <span>{fieldLabels[key] || formatLabel(key)}</span>
+                    <span>{isEnglish ? formatEnglishLabel(key) : fieldLabels[key] || formatLabel(key)}</span>
                     <p>{formatValue(value)}</p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p>لم يتم إدخال بنود العقد.</p>
+              <p>{isEnglish ? 'No contract terms were entered.' : 'لم يتم إدخال بنود العقد.'}</p>
             )}
           </section>
 
           <footer className="contract-document-footer">
             <p>
-              هذه معاينة للبيانات المدخلة، ويجب مراجعة الصياغة القانونية
-              للعقد قبل استخدامه أو توقيعه.
+              {isEnglish
+                ? 'This is a preview of the information entered. Have the contract wording reviewed before using or signing it.'
+                : 'هذه معاينة للبيانات المدخلة، ويجب مراجعة الصياغة القانونية للعقد قبل استخدامه أو توقيعه.'}
             </p>
           </footer>
         </article>

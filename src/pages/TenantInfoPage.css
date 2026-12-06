@@ -5,8 +5,8 @@
 }
 
 .tenant-container {
-  width: min(100%, 820px);
-  max-width: 820px;
+  width: min(100%, 700px);
+  max-width: 700px;
   margin: 0 auto;
 }
 
@@ -15,19 +15,19 @@
 }
 
 .tenant-description {
-  margin: 8px 0 24px;
+  margin: 6px 0 18px;
   color: #5f584e;
-  font-size: 18px;
-  line-height: 1.7;
+  font-size: 16px;
+  line-height: 1.55;
 }
 
 .tenant-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 28px;
+  gap: 16px;
+  padding: 22px;
   border: 1px solid var(--color-border, #e7e0d5);
-  border-radius: 24px;
+  border-radius: 20px;
   background: var(--color-surface, #fff);
   box-shadow: 0 12px 32px rgb(55 37 14 / 8%);
 }
@@ -35,10 +35,10 @@
 .tenant-party {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   min-width: 0;
   margin: 0;
-  padding: 22px;
+  padding: 18px;
   border: 1px solid var(--color-border, #e7e0d5);
   border-radius: 18px;
 }
@@ -46,16 +46,16 @@
 .tenant-party legend {
   padding: 0 10px;
   color: var(--color-primary, #654f22);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
 }
 
 .tenant-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   color: var(--color-text, #29251f);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -63,20 +63,20 @@
 .tenant-field textarea,
 .tenant-field select {
   width: 100%;
-  min-height: 54px;
+  min-height: 48px;
   box-sizing: border-box;
-  padding: 13px 16px;
+  padding: 10px 14px;
   border: 1px solid var(--color-border, #ddd);
   border-radius: 12px;
   background: #fff;
   color: var(--color-text, #222);
   font: inherit;
-  font-size: 16px;
+  font-size: 15px;
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .tenant-field textarea {
-  min-height: 110px;
+  min-height: 92px;
   resize: vertical;
 }
 
@@ -113,18 +113,18 @@
   }
 
   .tenant-form {
-    gap: 16px;
-    padding: 20px 16px;
-    border-radius: 18px;
+    gap: 14px;
+    padding: 16px 14px;
+    border-radius: 16px;
   }
 
   .tenant-party {
-    gap: 16px;
-    padding: 16px 12px;
+    gap: 14px;
+    padding: 14px 10px;
   }
 
   .tenant-party legend {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .tenant-field {
