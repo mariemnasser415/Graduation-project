@@ -37,6 +37,7 @@ function LoginPage() {
       await authService.login({
         identifier: identifier.trim(),
         password,
+        language,
       })
 
       addNotification(en ? 'Signed in successfully.' : 'تم تسجيل الدخول بنجاح.')

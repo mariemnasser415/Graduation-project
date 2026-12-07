@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { authService } from '../Services/authservice'
 import {
   validateFullName,
   validateIdentifier,
@@ -61,7 +62,7 @@ function RegisterPage() {
     setErrors((current) => ({ ...current, [name]: validators[name]() }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     const nextErrors = Object.fromEntries(
@@ -75,34 +76,18 @@ function RegisterPage() {
     setServerError('')
 
     try {
-      const identifier = values.identifier.trim().toLowerCase()
-      const savedUsers = JSON.parse(localStorage.getItem('users') || '[]')
-      const users = Array.isArray(savedUsers) ? savedUsers : []
-
-      const accountExists = users.some(
-        (user) => user.identifier?.trim().toLowerCase() === identifier,
-      )
-
-      if (accountExists) {
-        setServerError(en ? 'This email or phone number is already registered.' : 'هذا البريد الإلكتروني أو الرقم مسجل بالفعل.')
-        return
-      }
-
-      const newUser = {
-        fullName: values.fullName.trim(),
-        identifier,
-        email: identifier.includes('@') ? identifier : '',
-      }
-
-      users.push(newUser)
-      localStorage.setItem('users', JSON.stringify(users))
-      localStorage.setItem('user', JSON.stringify(newUser))
+      await authService.register({
+        fullName: values.fullName,
+        identifier: values.identifier,
+        password: values.password,
+        language,
+      })
 
       addNotification(en ? 'Your account has been created.' : 'تم إنشاء حسابك بنجاح.')
       setSuccess(true)
       window.setTimeout(() => navigate('/dashboard', { replace: true }), 700)
-    } catch {
-      setServerError(en ? 'Could not create the account. Please try again.' : 'تعذر إنشاء الحساب. حاولي مرة أخرى.')
+    } catch (error) {
+      setServerError(error.message || (en ? 'Could not create the account. Please try again.' : 'تعذر إنشاء الحساب. حاولي مرة أخرى.'))
     } finally {
       setLoading(false)
     }

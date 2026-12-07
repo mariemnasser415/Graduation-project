@@ -3,10 +3,60 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const API_URL = 'http://localhost:5000/api/auth'
 
+const normalizeIdentifier = (identifier) => String(identifier ?? '').trim().toLowerCase()
+
+async function hashPassword(password) {
+  if (!globalThis.crypto?.subtle) {
+    throw new Error('يتطلب تسجيل الدخول التجريبي متصفحًا حديثًا أو اتصال localhost آمنًا.')
+  }
+
+  const bytes = new TextEncoder().encode(String(password))
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+function readMockUsers() {
+  try {
+    const users = JSON.parse(localStorage.getItem('users') || '[]')
+    return Array.isArray(users) ? users : []
+  } catch {
+    return []
+  }
+}
+
 export const authService = {
 
   // إنشاء حساب
-  async register({ fullName, identifier, password }) {
+  async register({ fullName, identifier, password, language = 'ar' }) {
+    if (USE_MOCK) {
+      await wait(400)
+      const normalizedIdentifier = normalizeIdentifier(identifier)
+      const users = readMockUsers()
+      const existingIndex = users.findIndex(
+        (user) => normalizeIdentifier(user.identifier) === normalizedIdentifier,
+      )
+      if (existingIndex !== -1 && users[existingIndex].passwordHash) {
+        throw new Error(language === 'en'
+          ? 'This email or phone number is already registered.'
+          : 'هذا البريد الإلكتروني أو الرقم مسجل بالفعل.')
+      }
+
+      const user = {
+        fullName: String(fullName ?? '').trim(),
+        identifier: normalizedIdentifier,
+        email: normalizedIdentifier.includes('@') ? normalizedIdentifier : '',
+        passwordHash: await hashPassword(password),
+      }
+      if (existingIndex === -1) users.push(user)
+      else users[existingIndex] = user
+      localStorage.setItem('users', JSON.stringify(users))
+
+      const safeUser = { fullName: user.fullName, identifier: user.identifier, email: user.email }
+      localStorage.setItem('user', JSON.stringify(safeUser))
+      localStorage.setItem('token', 'demo-token')
+      return { success: true, user: safeUser, token: 'demo-token' }
+    }
+
     const res = await fetch(`${API_URL}/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -23,24 +73,40 @@ export const authService = {
   },
 
 
-  // تسجيل الدخول (مؤقت بدون Backend)
-  async login({ identifier, password }) {
+  async login({ identifier, password, language = 'ar' }) {
+    if (USE_MOCK) {
+      await wait(400)
+      const normalizedIdentifier = normalizeIdentifier(identifier)
+      const user = readMockUsers().find(
+        (savedUser) => normalizeIdentifier(savedUser.identifier) === normalizedIdentifier,
+      )
+      const passwordHash = await hashPassword(password)
 
-    // محاكاة اتصال بالـ API
-    await new Promise(resolve => setTimeout(resolve, 1000))
+      if (!user?.passwordHash || user.passwordHash !== passwordHash) {
+        throw new Error(language === 'en'
+          ? 'The email or password is incorrect, or this account is not registered.'
+          : 'البريد الإلكتروني أو كلمة السر غير صحيحة، أو الحساب غير مسجل.')
+      }
 
-    const data = {
-      success: true,
-      user: {
-        identifier: identifier
-      },
-      token: "fake-token"
+      const safeUser = { fullName: user.fullName, identifier: user.identifier, email: user.email || '' }
+      localStorage.setItem('user', JSON.stringify(safeUser))
+      localStorage.setItem('token', 'demo-token')
+      return { success: true, user: safeUser, token: 'demo-token' }
     }
 
-    // حفظ بيانات المستخدم
-    localStorage.setItem('user', JSON.stringify(data.user))
-    localStorage.setItem('token', data.token)
+    const res = await fetch(`${API_URL}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier, password }),
+    })
+    const data = await res.json().catch(() => ({}))
 
+    if (!res.ok) {
+      throw new Error(data.message || (language === 'en' ? 'Could not sign in.' : 'تعذر تسجيل الدخول.'))
+    }
+
+    if (data.user) localStorage.setItem('user', JSON.stringify(data.user))
+    if (data.token) localStorage.setItem('token', data.token)
     return data
   },
 
