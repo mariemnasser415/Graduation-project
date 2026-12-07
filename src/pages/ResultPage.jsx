@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguage } from '../LanguageContext'
 import { addNotification } from '../Services/notifications'
@@ -106,6 +106,13 @@ function ResultsPage() {
   const { language } = useLanguage()
   const en = language === 'en'
   const fileName = state?.fileName || (en ? 'Contract file' : 'ملف العقد')
+  const parsedRiskScore = state?.riskScore == null ? Number.NaN : Number(state.riskScore)
+  const riskScore = Number.isFinite(parsedRiskScore)
+    ? Math.min(100, Math.max(0, Math.round(parsedRiskScore)))
+    : 68
+  const riskLevel = riskScore >= 70 ? 'high' : riskScore >= 35 ? 'medium' : 'low'
+  const riskColor = riskLevel === 'high' ? '#b84b3f' : riskLevel === 'medium' ? '#d49a35' : '#4d8b61'
+  const [displayedRiskScore, setDisplayedRiskScore] = useState(0)
   const visibleRisks = en ? englishRisks : risks
   const visibleClauses = en ? englishClauses : clauses
   const visibleReferences = en ? englishReferences : references
@@ -115,6 +122,27 @@ function ResultsPage() {
     { key: 'low', count: visibleClauses.filter((clause) => clause.type === 'safe').length, label: en ? 'Low' : 'منخفض' },
   ]
   const riskTotal = riskDistribution.reduce((sum, item) => sum + item.count, 0)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplayedRiskScore(riskScore)
+      return undefined
+    }
+
+    const duration = 900
+    const start = performance.now()
+    let frameId
+
+    function animate(now) {
+      const progress = Math.min((now - start) / duration, 1)
+      const eased = 1 - (1 - progress) ** 3
+      setDisplayedRiskScore(Math.round(riskScore * eased))
+      if (progress < 1) frameId = window.requestAnimationFrame(animate)
+    }
+
+    frameId = window.requestAnimationFrame(animate)
+    return () => window.cancelAnimationFrame(frameId)
+  }, [riskScore])
 
   useEffect(() => {
     addNotification(en ? `Contract analysis completed for "${fileName}".` : `اكتمل تحليل العقد "${fileName}" بنجاح.`)
@@ -167,20 +195,28 @@ function ResultsPage() {
         <article className="results-card score-card">
           <div className="results-card-heading">
             <h2>{en ? 'Risk level' : 'مستوى المخاطر'}</h2>
-            <span className="risk-label">{en ? 'Medium' : 'متوسط'}</span>
+            <span className={`risk-label ${riskLevel}`}>
+              {riskLevel === 'high' ? (en ? 'High' : 'مرتفع')
+                : riskLevel === 'medium' ? (en ? 'Medium' : 'متوسط')
+                  : (en ? 'Low' : 'منخفض')}
+            </span>
           </div>
 
           <div className="score-content">
-            <div className="score-circle" role="img" aria-label={en ? 'Risk score: 68 out of 100' : 'درجة المخاطر: ٦٨ من ١٠٠'}>
+            <div className={`score-circle ${riskLevel}`} role="img" aria-label={en ? `Risk score: ${riskScore} out of 100` : `درجة المخاطر: ${riskScore} من ١٠٠`}>
               <svg viewBox="0 0 100 100" aria-hidden="true">
                 <circle className="score-ring-track" cx="50" cy="50" r="42" pathLength="100" />
-                <circle className="score-ring-value" cx="50" cy="50" r="42" pathLength="100" style={{ '--risk-ring-offset': 32 }} />
+                <circle className="score-ring-value" cx="50" cy="50" r="42" pathLength="100" style={{ '--risk-ring-offset': 100 - riskScore, '--risk-color': riskColor }} />
               </svg>
-              <span>68</span>
+              <span>{displayedRiskScore}</span>
             </div>
             <div>
-              <strong>{en ? 'Review recommended' : 'يحتاج إلى مراجعة'}</strong>
-              <p>{en ? '3 points need attention before signing.' : 'تم رصد ٣ نقاط تستحق الانتباه قبل التوقيع.'}</p>
+              <strong>{riskLevel === 'high' ? (en ? 'High risk — review before signing' : 'خطورة مرتفعة — راجعيه قبل التوقيع')
+                : riskLevel === 'medium' ? (en ? 'Review recommended' : 'يحتاج إلى مراجعة')
+                  : (en ? 'No major risks flagged' : 'لم تظهر مخاطر رئيسية')}</strong>
+              <p>{riskLevel === 'high' ? (en ? 'This contract includes points that need careful review.' : 'يحتوي العقد على نقاط تستدعي مراجعة دقيقة.')
+                : riskLevel === 'medium' ? (en ? 'Some terms need attention before signing.' : 'بعض البنود تحتاج إلى الانتباه قبل التوقيع.')
+                  : (en ? 'The overall risk score is low.' : 'مستوى المخاطر العام منخفض.')}</p>
             </div>
           </div>
 
@@ -226,7 +262,7 @@ function ResultsPage() {
 
         <div className="risk-list">
           {visibleRisks.map((risk) => (
-            <article className="risk-item" key={risk.title}>
+            <article className={`risk-item ${risk.type}`} key={risk.title}>
               <span className={`risk-badge ${risk.type}`}>{risk.level}</span>
               <div>
                 <h3>{risk.title}</h3>

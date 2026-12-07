@@ -104,6 +104,22 @@
   font-weight: 700;
 }
 
+.risk-label.high {
+  background: #f9e8e5;
+  color: #a5372e;
+  animation: risk-alert-pulse 2.2s ease-in-out infinite;
+}
+
+.risk-label.medium {
+  background: #fff3dc;
+  color: #946110;
+}
+
+.risk-label.low {
+  background: #edf6ee;
+  color: #286239;
+}
+
 .results-top-grid {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -203,11 +219,23 @@
 }
 
 .score-ring-value {
-  stroke: #bf9141;
+  stroke: var(--risk-color, #bf9141);
   stroke-linecap: round;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
   animation: score-ring-fill 1050ms cubic-bezier(.2, .8, .2, 1) 120ms forwards;
+}
+
+.score-circle.high .score-ring-value {
+  filter: drop-shadow(0 0 5px rgb(184 75 63 / 65%));
+}
+
+.score-circle.medium .score-ring-value {
+  filter: drop-shadow(0 0 4px rgb(212 154 53 / 55%));
+}
+
+.score-circle.low .score-ring-value {
+  filter: drop-shadow(0 0 4px rgb(77 139 97 / 50%));
 }
 
 .score-circle > span {
@@ -351,6 +379,20 @@
   color: #a43f35;
 }
 
+.risk-badge.high {
+  animation: risk-alert-pulse 2.2s ease-in-out infinite;
+}
+
+.risk-item.high {
+  border-color: rgb(184 75 63 / 28%);
+  background: linear-gradient(110deg, #fffdfa, #fff6f4);
+}
+
+@keyframes risk-alert-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(184 75 63 / 0%); }
+  50% { box-shadow: 0 0 0 5px rgb(184 75 63 / 12%); }
+}
+
 .risk-badge.medium,
 .clause-status.medium {
   background: #fff5e2;
@@ -474,6 +516,11 @@
 @media (prefers-reduced-motion: reduce) {
   .score-ring-value {
     stroke-dashoffset: var(--risk-ring-offset);
+    animation: none;
+  }
+
+  .risk-label.high,
+  .risk-badge.high {
     animation: none;
   }
 
