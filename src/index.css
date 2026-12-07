@@ -660,3 +660,19 @@ button.is-loading::before {
     transition: none;
   }
 }
+
+@media (min-width: 900px) {
+  :is(
+    .welcome-page .welcome-card,
+    .login-screen .app-container,
+    .register-page .register-container,
+    .forgot-screen .app-container,
+    .verify-screen .app-container,
+    .reset-screen .app-container
+  ) {
+    width: min(100%, 680px) !important;
+    max-width: 680px !important;
+    padding: 36px !important;
+    box-sizing: border-box;
+  }
+}
