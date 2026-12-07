@@ -406,6 +406,40 @@ button:not(:disabled):hover::after {
   background-image: radial-gradient(circle at 86% 10%, rgb(216 185 119 / 5%), transparent 30%) !important;
 }
 
+:root[data-theme='dark'] .dashboard-stat {
+  border-color: #454137 !important;
+  background: #24221d !important;
+  color: #f4efe5 !important;
+}
+
+:root[data-theme='dark'] .dashboard-stat-icon {
+  border-color: #5a4b31;
+  background: #332c20;
+  color: #e1c27b;
+}
+
+:root[data-theme='dark'] .dashboard-stat strong {
+  color: #f4efe5 !important;
+}
+
+:root[data-theme='dark'] .dashboard-stat > div > span {
+  color: #c2b9a8 !important;
+}
+
+:root[data-theme='dark'] .action-card:not(.action-primary) {
+  border-color: #454137 !important;
+  background: #24221d !important;
+  color: #f4efe5 !important;
+}
+
+:root[data-theme='dark'] .action-card:not(.action-primary) p {
+  color: #c2b9a8 !important;
+}
+
+:root[data-theme='dark'] .action-card:not(.action-primary) .action-kicker {
+  color: #e1c27b !important;
+}
+
 :root[data-theme='dark'] .sidebar {
   border-color: var(--color-border);
   background: var(--color-surface);
