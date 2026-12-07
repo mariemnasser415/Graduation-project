@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { authService } from '../Services/authservice'
 import { useLanguage } from '../LanguageContext'
 import { validateEmail, validateFullName, validatePassword } from '../Services/validators'
@@ -60,7 +60,9 @@ function AdminIcon({ name }) {
 
 function AdminPage() {
   const { language } = useLanguage()
+  const location = useLocation()
   const en = language === 'en'
+  const section = location.pathname.split('/')[2] || 'overview'
   const todayLabel = new Intl.DateTimeFormat(en ? 'en-US' : 'ar-EG', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   }).format(new Date())
@@ -110,12 +112,12 @@ function AdminPage() {
   }
 
   const navItems = [
-    { id: 'overview', label: en ? 'Overview' : 'نظرة عامة', href: '#overview', icon: 'overview' },
-    { id: 'users', label: en ? 'Administrators' : 'المديرون', href: '#admin-users', icon: 'users' },
-    { id: 'contracts', label: en ? 'Contracts' : 'العقود', href: '#contracts', icon: 'contracts' },
-    { id: 'analytics', label: en ? 'Analytics' : 'التحليلات', href: '#analytics', icon: 'chart' },
-    { id: 'alerts', label: en ? 'Risk alerts' : 'تنبيهات المخاطر', href: '#alerts', icon: 'alert' },
-    { id: 'settings', label: en ? 'Settings' : 'الإعدادات', href: '/setting', icon: 'settings' },
+    { id: 'overview', label: en ? 'Overview' : 'نظرة عامة', to: '/admin', icon: 'overview' },
+    { id: 'users', label: en ? 'Administrators' : 'المديرون', to: '/admin/users', icon: 'users' },
+    { id: 'contracts', label: en ? 'Contracts' : 'العقود', to: '/admin/contracts', icon: 'contracts' },
+    { id: 'analytics', label: en ? 'Analytics' : 'التحليلات', to: '/admin/analytics', icon: 'chart' },
+    { id: 'alerts', label: en ? 'Risk alerts' : 'تنبيهات المخاطر', to: '/admin/alerts', icon: 'alert' },
+    { id: 'settings', label: en ? 'Settings' : 'الإعدادات', to: '/admin/settings', icon: 'settings' },
   ]
 
   const stats = [
@@ -141,19 +143,15 @@ function AdminPage() {
         <div className="admin-sidebar-label">{en ? 'WORKSPACE' : 'مساحة العمل'}</div>
         <nav className="admin-nav" aria-label={en ? 'Admin navigation' : 'قائمة الإدارة'}>
           {navItems.map((item) => (
-            <a
+            <Link
               key={item.id}
-              href={item.href}
-              className={`admin-nav-link${item.id === 'overview' ? ' is-active' : ''}`}
-              onClick={item.href.startsWith('#') ? (event) => {
-                event.preventDefault()
-                document.querySelector(item.href)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              } : undefined}
+              to={item.to}
+              className={`admin-nav-link${section === item.id ? ' is-active' : ''}`}
             >
               <AdminIcon name={item.icon} />
               <span>{item.label}</span>
               {item.id === 'alerts' && <i className="admin-nav-count">7</i>}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -167,7 +165,7 @@ function AdminPage() {
         </div>
       </aside>
 
-      <main className="admin-main" id="overview">
+      <main className="admin-main">
         <header className="admin-topbar">
           <label className="admin-search">
             <AdminIcon name="overview" />
@@ -179,15 +177,23 @@ function AdminPage() {
         </header>
 
         <div className="admin-content">
+          {section !== 'overview' && (
+            <header className="admin-page-heading">
+              <p className="admin-eyebrow">{en ? 'LEGAL LENS ADMIN' : 'إدارة LegalLens'}</p>
+              <h1>{navItems.find((item) => item.id === section)?.label || (en ? 'Admin page' : 'صفحة الإدارة')}</h1>
+            </header>
+          )}
+
+          {section === 'overview' && <>
           <section className="admin-welcome">
             <div>
               <p className="admin-eyebrow">{en ? todayLabel.toUpperCase() : todayLabel}</p>
               <h1>{en ? 'Good evening, Admin' : 'مساء النور، مدير النظام'}</h1>
               <p>{en ? 'Here is what is happening across LegalLens today.' : 'إليك ملخص ما يحدث في LegalLens اليوم.'}</p>
             </div>
-            <button type="button" className="admin-primary-button" onClick={() => document.querySelector('#contracts')?.scrollIntoView({ behavior: 'smooth' })}>
+            <Link to="/admin/contracts" className="admin-primary-button">
               {en ? 'Review contracts' : 'مراجعة العقود'} <span aria-hidden="true">↘</span>
-            </button>
+            </Link>
           </section>
 
           <section className="admin-stats" aria-label={en ? 'Platform summary' : 'ملخص المنصة'}>
@@ -203,8 +209,9 @@ function AdminPage() {
               </article>
             ))}
           </section>
+          </>}
 
-          <section className="admin-panel admin-admins-panel" id="admin-users">
+          {section === 'users' && <section className="admin-panel admin-admins-panel" id="admin-users">
             <div className="admin-panel-heading admin-admins-heading">
               <div>
                 <h2>{en ? 'Administrator accounts' : 'حسابات الأدمن'}</h2>
@@ -277,9 +284,9 @@ function AdminPage() {
                 </div>
               ))}
             </div>
-          </section>
+          </section>}
 
-          <section className="admin-insights" id="analytics">
+          {section === 'analytics' && <section className="admin-insights admin-single-insight" id="analytics">
             <article className="admin-panel admin-weekly-panel">
               <div className="admin-panel-heading">
                 <div>
@@ -299,6 +306,9 @@ function AdminPage() {
               </div>
             </article>
 
+          </section>}
+
+          {section === 'alerts' && <section className="admin-insights admin-single-insight">
             <article className="admin-panel admin-risk-panel" id="alerts">
               <div className="admin-panel-heading">
                 <div>
@@ -316,9 +326,9 @@ function AdminPage() {
                 </div>
               </div>
             </article>
-          </section>
+          </section>}
 
-          <section className="admin-panel admin-activity-panel" id="contracts">
+          {section === 'contracts' && <section className="admin-panel admin-activity-panel" id="contracts">
             <div className="admin-panel-heading">
               <div>
                 <h2>{en ? 'Recent contract reviews' : 'أحدث مراجعات العقود'}</h2>
@@ -353,8 +363,23 @@ function AdminPage() {
                 </tbody>
               </table>
             </div>
-          </section>
-          <p className="admin-demo-note">{en ? 'Prototype dashboard. Connect an admin API to show live platform data.' : 'لوحة أولية ببيانات توضيحية. يلزم ربط واجهة أدمن لعرض بيانات المنصة الفعلية.'}</p>
+          </section>}
+
+          {section === 'settings' && <section className="admin-panel admin-settings-panel">
+            <div className="admin-panel-heading">
+              <div>
+                <h2>{en ? 'Admin console settings' : 'إعدادات لوحة الأدمن'}</h2>
+                <p>{en ? 'Manage the appearance and preferences of your workspace.' : 'إدارة شكل لوحة التحكم والتفضيلات.'}</p>
+              </div>
+              <AdminIcon name="settings" />
+            </div>
+            <div className="admin-settings-row">
+              <span><strong>{en ? 'Appearance and language' : 'المظهر واللغة'}</strong><small>{en ? 'Change the application theme or display language.' : 'غيّري ثيم التطبيق أو لغة العرض من الإعدادات.'}</small></span>
+              <Link className="admin-add-toggle" to="/setting">{en ? 'Open settings' : 'فتح الإعدادات'} <span aria-hidden="true">↗</span></Link>
+            </div>
+          </section>}
+
+          <p className="admin-demo-note">{en ? 'Prototype admin console. Connect an admin API to show live platform data.' : 'لوحة أدمن أولية ببيانات توضيحية. يلزم ربط واجهة أدمن لعرض بيانات المنصة الفعلية.'}</p>
         </div>
       </main>
     </div>

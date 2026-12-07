@@ -837,6 +837,38 @@
   text-align: center;
 }
 
+.admin-page-heading {
+  margin-bottom: 22px;
+}
+
+.admin-page-heading h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: clamp(22px, 2.2vw, 30px);
+}
+
+.admin-single-insight {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.admin-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 0 0;
+  margin-top: 18px;
+  border-top: 1px solid var(--admin-line);
+}
+
+.admin-settings-row > span {
+  display: grid;
+  gap: 5px;
+}
+
+.admin-settings-row strong { color: var(--admin-ink); font-size: 13px; }
+.admin-settings-row small { color: var(--admin-muted); font-size: 11px; }
+
 /* Keep the admin console on the same LegalLens palette and theme tokens. */
 .admin-shell {
   --admin-bg: var(--color-background);
@@ -1045,6 +1077,7 @@
   .admin-create-form { grid-template-columns: 1fr; }
   .admin-admin-list { grid-template-columns: 1fr; }
   .admin-admins-heading { align-items: flex-start; }
+  .admin-settings-row { align-items: flex-start; flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -37,7 +37,7 @@ function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/verify-code" element={<VerifyCodePage />} />
-      <Route path="/admin" element={<AdminRoute />} />
+      <Route path="/admin/*" element={<AdminRoute />} />
 
       <Route element={<MainLayout />}>
         <Route path="dashboard" element={<DashboardPage />} />
