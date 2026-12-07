@@ -227,7 +227,7 @@ function AdminPage() {
           <section className="admin-welcome">
             <div>
               <p className="admin-eyebrow">{en ? todayLabel.toUpperCase() : todayLabel}</p>
-              <h1>{en ? 'LegalLens Admin Dashboard' : 'لوحة تحكم LegalLens'}</h1>
+              <h1>{en ? `Welcome, ${currentAdmin.fullName || 'Admin'}` : `مرحبًا بك، ${currentAdmin.fullName || 'مدير النظام'}`}</h1>
               <p>{en ? 'A clear overview of platform activity, contracts, and risk.' : 'نظرة واضحة على نشاط المنصة والعقود ومستويات الخطورة.'}</p>
             </div>
             <Link to="/admin/contracts" className="admin-primary-button">
