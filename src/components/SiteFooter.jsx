@@ -8,13 +8,8 @@ function SiteFooter() {
   return (
     <footer className="site-footer" dir={en ? 'ltr' : 'rtl'}>
       <div className="site-footer-inner">
-        <div className="site-footer-brand-group">
-          <span className="site-footer-mark" aria-hidden="true">LL</span>
-          <div className="site-footer-copy">
-            <strong className="site-footer-brand">LegalLens</strong>
-            <span>{en ? 'Clearer contracts. Smarter choices.' : 'عقود أوضح.. وقرارات أذكى'}</span>
-          </div>
-        </div>
+        <strong className="site-footer-brand">LegalLens</strong>
+        <span className="site-footer-separator" aria-hidden="true">·</span>
         <span className="site-footer-copyright">
           © {new Date().getFullYear()} {en ? 'All rights reserved' : 'جميع الحقوق محفوظة'}
         </span>
