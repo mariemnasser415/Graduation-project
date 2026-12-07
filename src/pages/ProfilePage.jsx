@@ -29,6 +29,7 @@ function ProfilePage() {
     { label: en ? 'Country' : 'البلد', value: user.country || (en ? 'Not provided' : 'غير مضاف') },
     { label: en ? 'Age' : 'العمر', value: user.age || (en ? 'Not provided' : 'غير مضاف') },
     { label: en ? 'Phone number' : 'رقم الهاتف', value: user.phone || (en ? 'Not provided' : 'غير مضاف'), dir: 'ltr' },
+    { label: en ? 'Email' : 'البريد الإلكتروني', value: email || (en ? 'Not provided' : 'غير مضاف'), dir: 'ltr' },
   ]
 
   function handleEditClick() {
@@ -51,9 +52,6 @@ function ProfilePage() {
 
             <div className="profile-identity-text">
               <h2>{fullName}</h2>
-              <p className="profile-email" dir="ltr">
-                {email || (en ? 'Email not provided' : 'البريد الإلكتروني غير مضاف')}
-              </p>
             </div>
           </div>
 

@@ -91,6 +91,7 @@
   color: #392d1d;
   font-size: 15px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .profile-summary > .btn {
