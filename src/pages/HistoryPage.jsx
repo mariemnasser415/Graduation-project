@@ -42,8 +42,10 @@ function HistoryPage() {
   })
 
   return (
-    <div dir={en ? 'ltr' : 'rtl'}>
-      <h2 style={{ marginBottom: 16 }}>{en ? 'Contract history' : 'سجل العقود'}</h2>
+    <div className="history-page" dir={en ? 'ltr' : 'rtl'}>
+      <header className="history-header">
+        <h1>{en ? 'Contract history' : 'سجل العقود'}</h1>
+      </header>
       <div className="history-tools">
         <label className="history-search">
           <span className="sr-only">{en ? 'Search contracts' : 'ابحثي في العقود'}</span>
