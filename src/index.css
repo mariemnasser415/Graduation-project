@@ -637,6 +637,60 @@ button.is-loading::before {
   color: #e99a8e;
 }
 
+/* Shared page content width */
+:root {
+  --page-content-max-width: 900px;
+  --page-horizontal-gutter: clamp(16px, 2.5vw, 28px);
+}
+
+:is(
+  .app-page .app-container,
+  .register-page .register-container,
+  .welcome-page .welcome-card,
+  .contract-upload-page .upload-page-header,
+  .contract-upload-page .upload-card,
+  .analysis-results .results-header,
+  .analysis-results .results-file,
+  .analysis-results .results-top-grid,
+  .analysis-results .risks-section,
+  .analysis-results .clauses-section,
+  .analysis-results .references-section,
+  .analysis-results .results-disclaimer,
+  .contract-preview-page .preview-toolbar,
+  .contract-preview-page .contract-document,
+  .contract-created-page .success-card,
+  .chat-layout
+) {
+  width: min(100%, var(--page-content-max-width)) !important;
+  max-width: var(--page-content-max-width) !important;
+  box-sizing: border-box;
+}
+
+.layout-content {
+  width: 100%;
+  max-width: calc(var(--page-content-max-width) + 64px);
+  box-sizing: border-box;
+  margin-inline: auto;
+}
+
+.app-page,
+.register-page,
+.welcome-page,
+.contract-preview-page,
+.contract-created-page {
+  padding-inline: var(--page-horizontal-gutter);
+}
+
+:root[data-theme='dark'] .contract-type-option.is-selected {
+  border-color: var(--color-primary);
+  background: #3a3020;
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .contract-type-option.is-selected > span:not(.contract-type-check) {
+  color: var(--color-text);
+}
+
 /* احترام إعداد تقليل الحركة */
 @media (prefers-reduced-motion: reduce) {
   .app-title,
