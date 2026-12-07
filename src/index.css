@@ -575,6 +575,68 @@ button.is-loading::before {
   box-shadow: 0 18px 34px rgb(52 38 17 / 11%);
 }
 
+/* Auth pages */
+:root[data-theme='dark'] .login-screen,
+:root[data-theme='dark'] .register-page {
+  background: var(--color-background) !important;
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .login-screen .app-container,
+:root[data-theme='dark'] .register-container {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 28%);
+}
+
+:root[data-theme='dark'] .login-screen .app-title,
+:root[data-theme='dark'] .login-screen .field label,
+:root[data-theme='dark'] .register-title,
+:root[data-theme='dark'] .register-field label {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .login-screen .input,
+:root[data-theme='dark'] .register-input {
+  border-color: var(--color-border);
+  background: #1d1b17;
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .login-screen .input:focus,
+:root[data-theme='dark'] .register-input:focus {
+  border-color: var(--color-accent);
+  background: #1d1b17;
+  box-shadow: 0 0 0 4px rgb(216 185 119 / 14%);
+}
+
+:root[data-theme='dark'] .login-screen .login-footer,
+:root[data-theme='dark'] .register-footer,
+:root[data-theme='dark'] .auth-brand p {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .login-screen .link-brand,
+:root[data-theme='dark'] .register-footer a {
+  color: var(--color-primary);
+}
+
+:root[data-theme='dark'] .register-alert,
+:root[data-theme='dark'] .login-screen .alert-error {
+  border: 1px solid rgb(233 154 142 / 35%);
+  background: #38231f;
+  color: #ffc1b7;
+}
+
+:root[data-theme='dark'] .register-page .password-match.is-match {
+  color: #9ac6a0;
+}
+
+:root[data-theme='dark'] .register-page .password-match.is-mismatch {
+  color: #e99a8e;
+}
+
 /* احترام إعداد تقليل الحركة */
 @media (prefers-reduced-motion: reduce) {
   .app-title,
