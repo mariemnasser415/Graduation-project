@@ -279,9 +279,9 @@ function ContractPreviewPage() {
         >
           <button
             className="contract-primary-btn"
-            onClick={() => navigate('/contract-clauses')}
+            onClick={() => navigate('/contract-type')}
           >
-            {isEnglish ? 'Enter contract terms' : 'إدخال بنود العقد'}
+            {isEnglish ? 'Start a contract' : 'إنشاء عقد'}
           </button>
         </EmptyState>
       ) : (

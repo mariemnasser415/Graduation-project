@@ -20,7 +20,6 @@ import TenantInfoPage from './pages/TenantInfoPage'
 import ContractTypePage from './pages/ContractTypePage'
 import LandlordInfoPage from './pages/LandlordInfoPage' 
 import PartyInfoPage from './pages/PartyInfoPage'
-import ContractClausesPage from './pages/ContractClausesPage'
 import CreatedDonePage from './pages/CreatedDonePage';
 import ContractPreviewPage from './pages/ContractPreviewPage';
 import { AdminRoute } from './pages/AdminPage'
@@ -54,7 +53,6 @@ function App() {
         <Route path="landlord-data" element={<LandlordInfoPage />} /> 
         <Route path="contract-type" element={<ContractTypePage />} />
        <Route path="party-info/:step" element={<PartyInfoPage />} />
-       <Route path="contract-clauses" element={<ContractClausesPage />} />
        <Route path="contract-created" element={<CreatedDonePage />} />
        <Route path="contract-preview" element={<ContractPreviewPage />} />
       </Route>

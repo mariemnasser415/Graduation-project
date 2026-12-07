@@ -4,7 +4,6 @@ import './ContractProgress.css'
 const steps = [
   { ar: 'نوع العقد', en: 'Contract type' },
   { ar: 'الأطراف', en: 'Parties' },
-  { ar: 'البنود', en: 'Terms' },
   { ar: 'المعاينة', en: 'Preview' },
 ]
 

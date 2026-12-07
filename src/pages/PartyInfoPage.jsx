@@ -134,7 +134,7 @@ function PartyInfoPage() {
       localStorage.removeItem('contractPartiesDraft')
 
      addNotification(t('partiesSaved'))
-     navigate('/contract-clauses')
+     navigate('/contract-created')
     } catch {
       setError(t('partySaveError'))
     }

@@ -12,21 +12,21 @@ function CreatedDonePage() {
   return (
     <div className="contract-created-page" dir={isEnglish ? 'ltr' : 'rtl'}>
       <div className="success-card">
-        <ContractProgress currentStep={4} />
+        <ContractProgress currentStep={3} />
         <div className="success-icon">✓</div>
 
-        <h1>{isEnglish ? 'Contract created successfully' : 'تم إنشاء العقد بنجاح'}</h1>
+        <h1>{isEnglish ? 'Contract details saved' : 'تم حفظ بيانات العقد'}</h1>
 
         <p>
           {isEnglish
-            ? 'The contract parties and terms have been saved. You can now review the contract and preview its details.'
-            : 'تم حفظ بيانات أطراف العقد وبنوده بنجاح. يمكنك الآن مراجعة العقد ومعاينة جميع تفاصيله.'}
+            ? 'The contract type and party details have been saved. You can now review the contract preview.'
+            : 'تم حفظ نوع العقد وبيانات الأطراف. يمكنك الآن مراجعة معاينة العقد.'}
         </p>
 
         <ol className="contract-timeline" aria-label={isEnglish ? 'Contract creation timeline' : 'مراحل إنشاء العقد'}>
           {[
+            isEnglish ? 'Contract type selected' : 'تم اختيار نوع العقد',
             isEnglish ? 'Party details saved' : 'حُفظت بيانات الأطراف',
-            isEnglish ? 'Contract terms completed' : 'اكتملت بنود العقد',
             isEnglish ? 'Contract ready to preview' : 'العقد جاهز للمعاينة',
           ].map((step, index) => (
             <li className="contract-timeline-step" key={step} style={{ '--timeline-delay': `${index * 100}ms` }}>

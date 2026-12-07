@@ -76,7 +76,7 @@ function LandlordInfoPage() {
     try {
       localStorage.setItem('contractLandlordData', JSON.stringify(landlord))
       addNotification(t('landlordSaved'))
-      navigate('/contract-clauses')
+      navigate('/contract-created')
     } catch {
       setError(t('saveError'))
     }
