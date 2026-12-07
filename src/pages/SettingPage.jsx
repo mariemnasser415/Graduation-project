@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { authService } from '../Services/authservice'
 import { addNotification } from '../Services/notifications'
@@ -32,6 +33,79 @@ function LinkRow({ label, to }) {
   )
 }
 
+function LanguagePicker({ language, setLanguage, label }) {
+  const [open, setOpen] = useState(false)
+  const pickerRef = useRef(null)
+  const options = [
+    { value: 'ar', label: 'العربية' },
+    { value: 'en', label: 'English' },
+  ]
+
+  useEffect(() => {
+    if (!open) return undefined
+
+    function closeOnOutsideClick(event) {
+      if (!pickerRef.current?.contains(event.target)) setOpen(false)
+    }
+
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
+
+  return (
+    <div className="language-picker" ref={pickerRef}>
+      <button
+        type="button"
+        className="language-picker-trigger"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault()
+            setOpen(true)
+          }
+        }}
+      >
+        <span>{options.find((option) => option.value === language)?.label}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m7 10 5 5 5-5" />
+        </svg>
+      </button>
+
+      {open && (
+        <div className="language-picker-options" role="listbox" aria-label={label}>
+          {options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="option"
+              aria-selected={language === option.value}
+              className={`language-option${language === option.value ? ' is-selected' : ''}`}
+              onClick={() => {
+                setLanguage(option.value)
+                setOpen(false)
+              }}
+            >
+              <span>{option.label}</span>
+              {language === option.value && <span className="language-option-check" aria-hidden="true">✓</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function SettingPage() {
   const navigate = useNavigate()
   const { language, setLanguage, t } = useLanguage()
@@ -43,10 +117,6 @@ function SettingPage() {
     { label: t('notifications'), to: '/notifications' },
     { label: t('assistant'), to: '/chat' },
   ]
-
-  function handleLanguageChange(event) {
-    setLanguage(event.target.value)
-  }
 
   function handleLogout() {
     addNotification(
@@ -69,18 +139,8 @@ function SettingPage() {
           ))}
 
           <div className="settings-row">
-            <label htmlFor="language-select">{t('language')}</label>
-
-            <select
-              id="language-select"
-              className="settings-value"
-              value={language}
-              onChange={handleLanguageChange}
-              aria-label={t('language')}
-            >
-              <option value="ar">العربية</option>
-              <option value="en">English</option>
-            </select>
+            <span>{t('language')}</span>
+            <LanguagePicker language={language} setLanguage={setLanguage} label={t('language')} />
           </div>
         </div>
 
