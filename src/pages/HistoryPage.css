@@ -73,12 +73,108 @@
   padding: 8px 40px 8px 14px;
 }
 
-.history-filter {
+.history-select {
+  position: relative;
+  z-index: 1;
   flex: 0 1 175px;
+  min-width: 155px;
 }
 
-.history-filter select {
+.history-select:has(.history-select-menu) {
+  z-index: 20;
+}
+
+.history-select-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.history-select-trigger:hover,
+.history-select-trigger[aria-expanded='true'] {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.history-select-trigger svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: transform 160ms ease;
+}
+
+.history-select-trigger[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.history-select-menu {
+  position: absolute;
+  z-index: 30;
+  inset-block-start: calc(100% + 7px);
+  inset-inline: 0;
+  min-width: 210px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: 0 14px 32px rgb(30 24 16 / 18%);
+  animation: history-menu-enter 140ms ease-out both;
+}
+
+.history-select-option {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.history-select-option:hover,
+.history-select-option:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+}
+
+.history-select-option.is-selected {
+  background: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.history-select-check {
+  color: var(--color-primary);
+  font-size: 13px;
+}
+
+@keyframes history-menu-enter {
+  from { opacity: 0; transform: translateY(-4px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .history-search input:focus,
@@ -129,7 +225,7 @@
     margin-bottom: 18px;
   }
 
-  .history-filter {
+  .history-select {
     flex: 1 1 140px;
   }
 }

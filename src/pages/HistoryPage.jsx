@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Table from '../components/Table'
 import { useLanguage } from '../LanguageContext'
 import EmptyState from '../components/EmptyState'
@@ -14,6 +14,67 @@ const arabicRows = [
   { id: 1, title: 'عقد إيجار شقة', status: 'تم التحليل', risk: '20/100' },
   { id: 2, title: 'عقد إيجار عقار', status: 'تم التحليل', risk: '45/100' },
 ]
+
+function HistoryFilterSelect({ id, label, value, options, onChange }) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef(null)
+  const selectedOption = options.find((option) => option.value === value) ?? options[0]
+
+  useEffect(() => {
+    if (!open) return undefined
+
+    const closeOnOutsideClick = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false)
+    }
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
+
+  return (
+    <div className="history-select" ref={rootRef}>
+      <button
+        type="button"
+        className="history-select-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={`${id}-options`}
+        onClick={() => setOpen((isOpen) => !isOpen)}
+      >
+        <span>{selectedOption.label}</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" /></svg>
+      </button>
+
+      {open && (
+        <div className="history-select-menu" id={`${id}-options`} role="listbox" aria-label={label}>
+          {options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="option"
+              aria-selected={option.value === value}
+              className={`history-select-option${option.value === value ? ' is-selected' : ''}`}
+              onClick={() => {
+                onChange(option.value)
+                setOpen(false)
+              }}
+            >
+              <span>{option.label}</span>
+              {option.value === value && <span className="history-select-check" aria-hidden="true">✓</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 function HistoryPage() {
   const { language } = useLanguage()
@@ -58,24 +119,30 @@ function HistoryPage() {
           />
         </label>
 
-        <label className="history-filter">
-          <span className="sr-only">{en ? 'Filter by risk' : 'تصفية حسب المخاطر'}</span>
-          <select value={riskFilter} onChange={(event) => setRiskFilter(event.target.value)}>
-            <option value="all">{en ? 'All risk levels' : 'كل مستويات الخطورة'}</option>
-            <option value="low">{en ? 'Low risk' : 'خطورة منخفضة'}</option>
-            <option value="medium">{en ? 'Medium risk' : 'خطورة متوسطة'}</option>
-            <option value="high">{en ? 'High risk' : 'خطورة مرتفعة'}</option>
-          </select>
-        </label>
+        <HistoryFilterSelect
+          id="risk-filter"
+          label={en ? 'Filter by risk' : 'تصفية حسب المخاطر'}
+          value={riskFilter}
+          onChange={setRiskFilter}
+          options={[
+            { value: 'all', label: en ? 'All risk levels' : 'كل مستويات الخطورة' },
+            { value: 'low', label: en ? 'Low risk' : 'خطورة منخفضة' },
+            { value: 'medium', label: en ? 'Medium risk' : 'خطورة متوسطة' },
+            { value: 'high', label: en ? 'High risk' : 'خطورة مرتفعة' },
+          ]}
+        />
 
-        <label className="history-filter">
-          <span className="sr-only">{en ? 'Filter by status' : 'تصفية حسب الحالة'}</span>
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-            <option value="all">{en ? 'All statuses' : 'كل الحالات'}</option>
-            <option value="analyzed">{en ? 'Analyzed' : 'تم التحليل'}</option>
-            <option value="pending">{en ? 'Pending' : 'قيد الانتظار'}</option>
-          </select>
-        </label>
+        <HistoryFilterSelect
+          id="status-filter"
+          label={en ? 'Filter by status' : 'تصفية حسب الحالة'}
+          value={statusFilter}
+          onChange={setStatusFilter}
+          options={[
+            { value: 'all', label: en ? 'All statuses' : 'كل الحالات' },
+            { value: 'analyzed', label: en ? 'Analyzed' : 'تم التحليل' },
+            { value: 'pending', label: en ? 'Pending' : 'قيد الانتظار' },
+          ]}
+        />
       </div>
 
       <p className="history-result-count">

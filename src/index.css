@@ -678,7 +678,7 @@ button.is-loading::before {
 }
 
  :is(
-  button:not(.contract-type-option):not(.language-option):not(.theme-switch):not(.password-visibility-toggle):not(.conversation-menu-button):not(.app-toast-close):not(.back-btn):not(.conversation-menu button),
+  button:not(.contract-type-option):not(.language-option):not(.theme-switch):not(.password-visibility-toggle):not(.conversation-menu-button):not(.app-toast-close):not(.back-btn):not(.history-select-trigger):not(.history-select-option):not(.conversation-menu button),
   a.btn,
   a.contract-primary-btn,
   a.contract-secondary-btn,
