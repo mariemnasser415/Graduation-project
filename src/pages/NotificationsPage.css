@@ -35,6 +35,28 @@
   font-size: 12px;
 }
 
+:root[data-theme='dark'] .notifications-screen {
+  background: var(--color-background);
+}
+
+:root[data-theme='dark'] .notifications-screen .notifications-history {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+:root[data-theme='dark'] .notification-item {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+:root[data-theme='dark'] .notification-item p {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .notification-item time {
+  color: var(--color-text-muted);
+}
+
 .notifications-card {
   padding: 8px 24px;
   border-radius: 20px;
