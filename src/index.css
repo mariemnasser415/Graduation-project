@@ -639,7 +639,7 @@ button.is-loading::before {
 
 /* Shared page content width */
 :root {
-  --page-content-max-width: 640px;
+  --page-content-max-width: 900px;
   --page-horizontal-gutter: clamp(16px, 2.5vw, 28px);
 }
 
@@ -681,16 +681,26 @@ button.is-loading::before {
   padding-inline: var(--page-horizontal-gutter);
 }
 
-:is(.login-screen, .forgot-screen, .verify-screen, .reset-screen) .app-container > :is(.field, .btn, .alert, .auth-success-message) {
+:is(.app-page .input, .register-page .register-input) {
   width: 100%;
-  max-width: 500px;
-  align-self: center;
+  max-width: 520px;
+  height: 46px;
+  margin-inline: auto;
 }
 
-.register-form {
+:is(.app-page .field > label, .register-page .register-field > label) {
   width: 100%;
   max-width: 520px;
   margin-inline: auto;
+}
+
+:is(.app-page .btn, .app-page .btn-primary, .register-page .register-btn) {
+  width: 100%;
+  max-width: 520px;
+  min-height: 46px;
+  height: 46px;
+  margin-inline: auto;
+  font-size: 16px;
 }
 
 :root[data-theme='dark'] .contract-type-option.is-selected {
