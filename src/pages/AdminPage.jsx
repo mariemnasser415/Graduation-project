@@ -211,7 +211,6 @@ function AdminPage() {
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={en ? 'Search dashboard...' : 'ابحث في لوحة التحكم...'} />
             <kbd>Ctrl K</kbd>
           </label>
-          <span className="admin-demo-badge">{en ? 'Demo data' : 'بيانات تجريبية'}</span>
           <button
             type="button"
             className="admin-theme-toggle"
