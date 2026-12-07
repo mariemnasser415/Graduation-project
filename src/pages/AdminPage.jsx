@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { authService } from '../Services/authservice'
 import { useLanguage } from '../LanguageContext'
 import { validateEmail, validateFullName, validatePassword } from '../Services/validators'
+import { readAdminActivity, readAdminSettings, recordAdminActivity, saveAdminSettings } from '../Services/adminSettings'
 import './AdminPage.css'
 
 const activityData = [
@@ -39,6 +40,11 @@ function readAdminUsers() {
 }
 
 export function AdminRoute() {
+  const expiresAt = Number(localStorage.getItem('adminSessionExpiresAt'))
+  if (hasAdminRole() && expiresAt && expiresAt <= Date.now()) {
+    authService.logout()
+    return <Navigate to="/login" replace />
+  }
   const hasSession = Boolean(localStorage.getItem('token') && localStorage.getItem('user'))
   if (!hasSession) return <Navigate to="/login" replace />
   if (!hasAdminRole()) return <Navigate to="/dashboard" replace />
@@ -73,12 +79,44 @@ function AdminPage() {
   const [adminFormError, setAdminFormError] = useState('')
   const [adminFormSuccess, setAdminFormSuccess] = useState('')
   const [savingAdmin, setSavingAdmin] = useState(false)
+  const [adminSettings, setAdminSettings] = useState(readAdminSettings)
+  const [adminActivity, setAdminActivity] = useState(readAdminActivity)
+  const [settingsFeedback, setSettingsFeedback] = useState('')
+  const [sessionExpiresAt, setSessionExpiresAt] = useState(() => Number(localStorage.getItem('adminSessionExpiresAt')) || 0)
   const currentAdmin = JSON.parse(localStorage.getItem('user') || '{}')
   const rows = useMemo(() => {
     const query = search.trim().toLowerCase()
     if (!query) return activityData
     return activityData.filter((row) => `${row.id} ${row.customer} ${row.type}`.toLowerCase().includes(query))
   }, [search])
+  const highRiskCount = activityData.filter((row) => row.risk >= adminSettings.riskThreshold).length
+
+  useEffect(() => {
+    if (!sessionExpiresAt) return undefined
+    const remaining = sessionExpiresAt - Date.now()
+    if (remaining <= 0) {
+      authService.logout()
+      window.location.assign('/login')
+      return undefined
+    }
+    const timer = window.setTimeout(() => {
+      authService.logout()
+      window.location.assign('/login')
+    }, remaining)
+    return () => window.clearTimeout(timer)
+  }, [sessionExpiresAt])
+
+  const handleSaveSettings = (event) => {
+    event.preventDefault()
+    const saved = saveAdminSettings(adminSettings)
+    setAdminSettings(saved)
+    const nextExpiry = Date.now() + saved.sessionHours * 60 * 60 * 1000
+    localStorage.setItem('adminSessionExpiresAt', String(nextExpiry))
+    setSessionExpiresAt(nextExpiry)
+    recordAdminActivity('تم تحديث إعدادات لوحة الأدمن.', 'Admin console settings were updated.')
+    setAdminActivity(readAdminActivity())
+    setSettingsFeedback(en ? 'Settings saved successfully.' : 'تم حفظ الإعدادات بنجاح.')
+  }
 
   const handleAddAdmin = async (event) => {
     event.preventDefault()
@@ -99,6 +137,7 @@ function AdminPage() {
     try {
       const result = await authService.createAdmin({ ...adminForm, language })
       setAdmins(readAdminUsers())
+      setAdminActivity(readAdminActivity())
       setAdminForm({ fullName: '', identifier: '', password: '' })
       setShowAdminForm(false)
       setAdminFormSuccess(
@@ -150,7 +189,7 @@ function AdminPage() {
             >
               <AdminIcon name={item.icon} />
               <span>{item.label}</span>
-              {item.id === 'alerts' && <i className="admin-nav-count">7</i>}
+              {item.id === 'alerts' && adminSettings.alertsEnabled && highRiskCount > 0 && <i className="admin-nav-count">{highRiskCount}</i>}
             </Link>
           ))}
         </nav>
@@ -354,8 +393,8 @@ function AdminPage() {
                       <td className="admin-reference">#{row.id}</td>
                       <td>{en ? `User ${row.id.slice(-4)}` : row.customer}</td>
                       <td>{en ? ({ 'إيجار سكني': 'Residential lease', 'عقد عمل': 'Employment', 'تقديم خدمات': 'Services', 'إيجار تجاري': 'Commercial lease' }[row.type]) : row.type}</td>
-                      <td><span className={`admin-risk-score ${row.risk >= 60 ? 'high' : row.risk >= 35 ? 'medium' : 'low'}`}>{row.risk}/100</span></td>
-                      <td><span className={`admin-status ${row.status === 'مكتمل' ? 'complete' : 'review'}`}><i />{en ? (row.status === 'مكتمل' ? 'Completed' : 'Review needed') : row.status}</span></td>
+                      <td><span className={`admin-risk-score ${row.risk >= adminSettings.riskThreshold ? 'high' : row.risk >= adminSettings.riskThreshold * .6 ? 'medium' : 'low'}`}>{row.risk}/100</span></td>
+                      <td><span className={`admin-status ${adminSettings.alertsEnabled && row.risk >= adminSettings.riskThreshold ? 'review' : row.status === 'مكتمل' ? 'complete' : 'review'}`}><i />{en ? (adminSettings.alertsEnabled && row.risk >= adminSettings.riskThreshold ? 'High risk alert' : row.status === 'مكتمل' ? 'Completed' : 'Review needed') : (adminSettings.alertsEnabled && row.risk >= adminSettings.riskThreshold ? 'تنبيه خطورة' : row.status)}</span></td>
                       <td className="admin-date">{en ? row.dateEn : row.date}</td>
                     </tr>
                   ))}
@@ -365,19 +404,88 @@ function AdminPage() {
             </div>
           </section>}
 
-          {section === 'settings' && <section className="admin-panel admin-settings-panel">
-            <div className="admin-panel-heading">
-              <div>
-                <h2>{en ? 'Admin console settings' : 'إعدادات لوحة الأدمن'}</h2>
-                <p>{en ? 'Manage the appearance and preferences of your workspace.' : 'إدارة شكل لوحة التحكم والتفضيلات.'}</p>
+          {section === 'settings' && <>
+            <form className="admin-panel admin-settings-panel" onSubmit={handleSaveSettings}>
+              <div className="admin-panel-heading">
+                <div>
+                  <h2>{en ? 'Admin console settings' : 'إعدادات لوحة الأدمن'}</h2>
+                  <p>{en ? 'Control risk alerts and access for this workspace.' : 'تحكمي في تنبيهات الخطورة ومدة الدخول للوحة.'}</p>
+                </div>
+                <AdminIcon name="settings" />
               </div>
-              <AdminIcon name="settings" />
-            </div>
-            <div className="admin-settings-row">
-              <span><strong>{en ? 'Appearance and language' : 'المظهر واللغة'}</strong><small>{en ? 'Change the application theme or display language.' : 'غيّري ثيم التطبيق أو لغة العرض من الإعدادات.'}</small></span>
-              <Link className="admin-add-toggle" to="/setting">{en ? 'Open settings' : 'فتح الإعدادات'} <span aria-hidden="true">↗</span></Link>
-            </div>
-          </section>}
+
+              <div className="admin-settings-grid">
+                <section className="admin-setting-card">
+                  <label htmlFor="risk-threshold">
+                    <strong>{en ? 'High-risk threshold' : 'حدّ الخطورة العالية'}</strong>
+                    <small>{en ? 'Contracts at or above this score will be marked high risk.' : 'العقود التي تصل لهذه الدرجة أو تتجاوزها ستظهر عالية الخطورة.'}</small>
+                  </label>
+                  <div className="admin-threshold-control">
+                    <input id="risk-threshold" type="range" min="20" max="90" step="5" value={adminSettings.riskThreshold} onChange={(event) => setAdminSettings({ ...adminSettings, riskThreshold: Number(event.target.value) })} />
+                    <output htmlFor="risk-threshold">{adminSettings.riskThreshold}/100</output>
+                  </div>
+                </section>
+
+                <section className="admin-setting-card admin-setting-switch-card">
+                  <span>
+                    <strong>{en ? 'Risk notifications' : 'تنبيهات الخطورة'}</strong>
+                    <small>{en ? 'Show an alert badge when a contract reaches the threshold.' : 'إظهار تنبيه عند وصول العقد لحدّ الخطورة المحدد.'}</small>
+                  </span>
+                  <label className="admin-toggle">
+                    <input type="checkbox" role="switch" checked={adminSettings.alertsEnabled} onChange={(event) => setAdminSettings({ ...adminSettings, alertsEnabled: event.target.checked })} />
+                    <span />
+                  </label>
+                </section>
+
+                <section className="admin-setting-card">
+                  <label htmlFor="admin-session-hours">
+                    <strong>{en ? 'Admin session duration' : 'مدة جلسة الأدمن'}</strong>
+                    <small>{en ? 'Admins will be signed out after this period.' : 'سيتم تسجيل خروج الأدمن تلقائيًا بعد هذه المدة.'}</small>
+                  </label>
+                  <select id="admin-session-hours" value={adminSettings.sessionHours} onChange={(event) => setAdminSettings({ ...adminSettings, sessionHours: Number(event.target.value) })}>
+                    <option value="1">{en ? '1 hour' : 'ساعة واحدة'}</option>
+                    <option value="8">{en ? '8 hours' : '8 ساعات'}</option>
+                    <option value="24">{en ? '24 hours' : '24 ساعة'}</option>
+                  </select>
+                </section>
+
+                <section className="admin-setting-card">
+                  <span>
+                    <strong>{en ? 'Password and appearance' : 'كلمة السر والمظهر'}</strong>
+                    <small>{en ? 'Update your password, language, or theme.' : 'تغيير كلمة السر أو اللغة أو الثيم.'}</small>
+                  </span>
+                  <div className="admin-setting-links">
+                    <Link to="/forgot-password">{en ? 'Change password' : 'تغيير كلمة السر'}</Link>
+                    <Link to="/setting">{en ? 'Appearance settings' : 'إعدادات المظهر'}</Link>
+                  </div>
+                </section>
+              </div>
+
+              <div className="admin-settings-actions">
+                {settingsFeedback && <span role="status" className="admin-form-message success">{settingsFeedback}</span>}
+                <button type="submit" className="admin-add-submit">{en ? 'Save changes' : 'حفظ التغييرات'}</button>
+              </div>
+            </form>
+
+            <section className="admin-panel admin-audit-panel">
+              <div className="admin-panel-heading">
+                <div>
+                  <h2>{en ? 'Admin activity log' : 'سجل نشاط الأدمن'}</h2>
+                  <p>{en ? 'Recent sign-ins and administrative changes on this browser.' : 'آخر عمليات الدخول والتغييرات الإدارية على هذا المتصفح.'}</p>
+                </div>
+                <AdminIcon name="contracts" />
+              </div>
+              <div className="admin-audit-list">
+                {adminActivity.length > 0 ? adminActivity.map((item) => (
+                  <div className="admin-audit-row" key={item.id}>
+                    <span className="admin-audit-dot" />
+                    <span>{en ? item.actionEn : item.actionAr}</span>
+                    <time dateTime={item.createdAt}>{new Intl.DateTimeFormat(en ? 'en-US' : 'ar-EG', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.createdAt))}</time>
+                  </div>
+                )) : <p className="admin-empty-audit">{en ? 'No admin activity has been recorded yet.' : 'لا توجد أنشطة إدارية مسجلة حتى الآن.'}</p>}
+              </div>
+            </section>
+          </>}
 
           <p className="admin-demo-note">{en ? 'Prototype admin console. Connect an admin API to show live platform data.' : 'لوحة أدمن أولية ببيانات توضيحية. يلزم ربط واجهة أدمن لعرض بيانات المنصة الفعلية.'}</p>
         </div>

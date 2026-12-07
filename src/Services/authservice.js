@@ -1,3 +1,5 @@
+import { readAdminSettings, recordAdminActivity } from './adminSettings'
+
 // وضع تجريبي لحد ما الـ Backend يجهز (غيّره بـ VITE_USE_MOCK=false في ملف .env)
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -23,6 +25,18 @@ function readMockUsers() {
     return Array.isArray(users) ? users : []
   } catch {
     return []
+  }
+}
+
+function persistMockSession(user) {
+  localStorage.setItem('user', JSON.stringify(user))
+  localStorage.setItem('token', 'demo-token')
+  if (user.role === 'admin') {
+    const expiresAt = Date.now() + readAdminSettings().sessionHours * 60 * 60 * 1000
+    localStorage.setItem('adminSessionExpiresAt', String(expiresAt))
+    recordAdminActivity('تم تسجيل دخول أدمن.', 'An admin signed in.')
+  } else {
+    localStorage.removeItem('adminSessionExpiresAt')
   }
 }
 
@@ -55,8 +69,7 @@ export const authService = {
       localStorage.setItem('users', JSON.stringify(users))
 
       const safeUser = { fullName: user.fullName, identifier: user.identifier, email: user.email, role: user.role }
-      localStorage.setItem('user', JSON.stringify(safeUser))
-      localStorage.setItem('token', 'demo-token')
+      persistMockSession(safeUser)
       return { success: true, user: safeUser, token: 'demo-token' }
     }
 
@@ -99,8 +112,7 @@ export const authService = {
         localStorage.setItem('users', JSON.stringify(users))
       }
       const safeUser = { fullName: user.fullName, identifier: user.identifier, email: user.email || '', role }
-      localStorage.setItem('user', JSON.stringify(safeUser))
-      localStorage.setItem('token', 'demo-token')
+      persistMockSession(safeUser)
       return { success: true, user: safeUser, token: 'demo-token' }
     }
 
@@ -156,6 +168,7 @@ export const authService = {
     }
     users.push(user)
     localStorage.setItem('users', JSON.stringify(users))
+    recordAdminActivity(`تمت إضافة الأدمن ${user.fullName}.`, `Administrator ${user.fullName} was added.`)
     return { success: true, user: { fullName: user.fullName, identifier: user.identifier, email: user.email, role: user.role } }
   },
 
@@ -234,7 +247,14 @@ export const authService = {
 
   // تسجيل الخروج
   logout() {
+    try {
+      const user = JSON.parse(localStorage.getItem('user') || 'null')
+      if (user?.role === 'admin') recordAdminActivity('تم تسجيل خروج أدمن.', 'An admin signed out.')
+    } catch {
+      // Ignore malformed demo session data while signing out.
+    }
     localStorage.removeItem('user')
     localStorage.removeItem('token')
+    localStorage.removeItem('adminSessionExpiresAt')
   },
 }
