@@ -120,19 +120,11 @@ function LoginPage() {
           </form>
         </section>
 
-        <aside className="login-aside">
-          <AuthBrand />
-          <div className="login-aside-copy">
-            <p className="login-aside-kicker">{en ? 'LEGAL LENS AI' : 'مساعدك القانوني الذكي'}</p>
-            <h2>{en ? 'Understand your contracts with confidence' : 'افهمي عقودك بثقة ووضوح'}</h2>
-            <p>{en ? 'Review agreements, spot risks, and make more informed decisions.' : 'راجعي الاتفاقيات واكتشفي المخاطر واتخذي قرارات أذكى.'}</p>
-            <ul className="login-benefits">
-              <li><span aria-hidden="true">✓</span>{en ? 'Clear contract summaries' : 'ملخصات واضحة للعقود'}</li>
-              <li><span aria-hidden="true">✓</span>{en ? 'Important clause and risk highlights' : 'تحديد البنود المهمة والمخاطر'}</li>
-              <li><span aria-hidden="true">✓</span>{en ? 'Your analyses in one place' : 'تحليلاتك محفوظة في مكان واحد'}</li>
-            </ul>
+        <aside className="login-aside" aria-label={en ? 'LegalLens brand' : 'هوية LegalLens'}>
+          <div className="login-brand-block">
+            <AuthBrand />
+            <p className="login-brand-support">{en ? 'Your intelligent legal companion' : 'مساعدك القانوني الذكي'}</p>
           </div>
-          <div className="login-aside-footer">{en ? 'Clearer contracts. Smarter choices.' : 'عقود أوضح.. وقرارات أذكى'}</div>
         </aside>
       </div>
     </div>
