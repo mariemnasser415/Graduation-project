@@ -212,7 +212,7 @@ function AdminPage() {
             <kbd>Ctrl K</kbd>
           </label>
           <span className="admin-demo-badge">{en ? 'Demo data' : 'بيانات تجريبية'}</span>
-          <Link className="admin-view-site" to="/dashboard">{en ? 'Open application' : 'فتح التطبيق'} <span aria-hidden="true">↗</span></Link>
+          <Link className="admin-view-site" to="/dashboard">{en ? 'Back to platform' : 'العودة للمنصة'} <span aria-hidden="true">↗</span></Link>
         </header>
 
         <div className="admin-content">
