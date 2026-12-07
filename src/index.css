@@ -515,6 +515,24 @@ button:not(:disabled):hover::after {
   stroke: #3a3d42;
 }
 
+:root[data-theme='dark'] .history-status-chip {
+  border-color: #405943;
+  background: #293a2d;
+  color: #c7e5cc !important;
+}
+
+:root[data-theme='dark'] .spinner-wrap {
+  border-color: #51452e;
+  background: #24221d;
+  color: #d8c9a8;
+}
+
+:root[data-theme='dark'] .error-box {
+  border-color: #6a3d37;
+  background: #302321;
+  color: #f1b7ad;
+}
+
 :where(.btn-primary, .upload-analyze-button, .register-btn, .contract-primary-btn, .welcome-btn-primary):not(:disabled) {
   box-shadow: 0 8px 18px rgb(103 73 29 / 16%);
   transition: transform 200ms ease, box-shadow 220ms ease, filter 220ms ease;

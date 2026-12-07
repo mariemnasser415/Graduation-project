@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import Table from '../components/Table'
-import Spinner from '../components/Spinner'
-import ErrorMessage from '../components/ErrorMessage'
 import { useLanguage } from '../LanguageContext'
 import EmptyState from '../components/EmptyState'
 import './HistoryPage.css'
@@ -97,12 +95,6 @@ function HistoryPage() {
           description={en ? 'Try another search term or filter.' : 'جرّبي البحث بكلمة أخرى أو غيّري عوامل التصفية.'}
         />
       )}
-      <Spinner text={en ? 'Loading...' : 'جارٍ التحميل...'} />
-      <ErrorMessage
-        message={en ? 'Something went wrong. Please try again.' : undefined}
-        retryLabel={en ? 'Try again' : 'إعادة المحاولة'}
-        onRetry={() => alert(en ? 'Try again' : 'إعادة المحاولة')}
-      />
     </div>
   )
 }
