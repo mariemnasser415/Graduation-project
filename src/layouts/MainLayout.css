@@ -1,6 +1,9 @@
 .layout {
   display: flex;
+  width: 100%;
+  max-width: 1440px;
   min-height: 100vh;
+  margin-inline: auto;
   background-color: transparent;
   color: var(--color-text);
 }
@@ -203,7 +206,7 @@
 .layout-content {
   min-width: 0;
   width: 100%;
-  max-width: 1600px;
+  max-width: 1200px;
   flex: 1;
   padding: clamp(24px, 2vw, 36px);
   box-sizing: border-box;
