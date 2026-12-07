@@ -837,6 +837,151 @@
   text-align: center;
 }
 
+/* Keep the admin console on the same LegalLens palette and theme tokens. */
+.admin-shell {
+  --admin-bg: var(--color-background);
+  --admin-ink: var(--color-text);
+  --admin-muted: var(--color-text-muted);
+  --admin-line: var(--color-border);
+  --admin-gold: var(--color-primary);
+  --admin-panel: var(--color-surface);
+  --admin-panel-soft: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
+  background: var(--admin-bg);
+  color: var(--admin-ink);
+}
+
+.admin-sidebar {
+  border-inline-start: 1px solid var(--admin-line);
+  background: var(--admin-panel);
+  color: var(--admin-ink);
+}
+
+.admin-brand,
+.admin-account-copy strong,
+.admin-nav-link:hover { color: var(--admin-ink); }
+.admin-brand span,
+.admin-nav-link.is-active,
+.admin-text-link,
+.admin-reference { color: var(--admin-gold) !important; }
+.admin-sidebar-label,
+.admin-account-copy span,
+.admin-nav-link { color: var(--admin-muted); }
+.admin-sidebar-bottom,
+.admin-brand { border-color: var(--admin-line); }
+.admin-nav-link.is-active {
+  border-color: color-mix(in srgb, var(--admin-gold) 30%, transparent);
+  background: color-mix(in srgb, var(--admin-gold) 12%, var(--admin-panel));
+}
+.admin-nav-link:hover { background: var(--admin-panel-soft); }
+.admin-logout { border-color: var(--admin-line); color: var(--admin-muted); }
+
+.admin-topbar {
+  border-color: var(--admin-line);
+  background: color-mix(in srgb, var(--admin-panel) 94%, transparent);
+}
+.admin-search,
+.admin-search kbd,
+.admin-period-chip {
+  border-color: var(--admin-line);
+  background: var(--admin-panel-soft);
+  color: var(--admin-muted);
+}
+.admin-demo-badge {
+  border-color: color-mix(in srgb, var(--admin-gold) 28%, var(--admin-line));
+  background: color-mix(in srgb, var(--admin-gold) 12%, var(--admin-panel));
+  color: var(--admin-gold);
+}
+.admin-view-site { color: var(--admin-muted); }
+.admin-eyebrow { color: var(--admin-gold); }
+.admin-primary-button,
+.admin-add-submit {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary);
+  color: var(--color-surface) !important;
+  box-shadow: 0 7px 16px color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+.admin-primary-button:hover,
+.admin-add-submit:hover:not(:disabled) { background: var(--color-primary-hover); }
+
+.admin-stat-card,
+.admin-panel {
+  border-color: var(--admin-line);
+  background: var(--admin-panel);
+  color: var(--admin-ink);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--admin-ink) 5%, transparent);
+}
+.admin-stat-card:hover { box-shadow: 0 12px 24px color-mix(in srgb, var(--admin-ink) 9%, transparent); }
+.admin-stat-copy > span,
+.admin-stat-copy small,
+.admin-stat-arrow,
+.admin-panel-heading p,
+.admin-chart-total span,
+.admin-bar-column small,
+.admin-risk-legend span,
+.admin-date,
+.admin-demo-note { color: var(--admin-muted) !important; }
+.admin-stat-copy strong,
+.admin-panel-heading h2,
+.admin-chart-total strong,
+.admin-donut strong,
+.admin-risk-legend strong,
+.admin-admin-name strong { color: var(--admin-ink); }
+
+.admin-add-toggle {
+  border-color: color-mix(in srgb, var(--admin-gold) 38%, var(--admin-line));
+  background: color-mix(in srgb, var(--admin-gold) 10%, var(--admin-panel));
+  color: var(--admin-gold);
+}
+.admin-add-toggle:hover {
+  border-color: var(--admin-gold);
+  background: color-mix(in srgb, var(--admin-gold) 17%, var(--admin-panel));
+}
+.admin-create-form,
+.admin-admin-row {
+  border-color: var(--admin-line);
+  background: var(--admin-panel-soft);
+}
+.admin-create-form label,
+.admin-admin-name small { color: var(--admin-muted); }
+.admin-create-form input {
+  border-color: var(--admin-line);
+  background: var(--admin-panel);
+  color: var(--admin-ink);
+}
+.admin-create-form input:focus { border-color: var(--admin-gold); }
+.admin-admin-avatar,
+.admin-role-badge {
+  background: color-mix(in srgb, var(--admin-gold) 14%, var(--admin-panel));
+  color: var(--admin-gold);
+}
+
+.admin-table th {
+  border-color: var(--admin-line);
+  background: var(--admin-panel-soft);
+  color: var(--admin-muted);
+}
+.admin-table td { border-color: var(--admin-line); color: var(--admin-ink); }
+.admin-table tbody tr:hover { background: var(--admin-panel-soft); }
+.admin-text-link:hover,
+.admin-view-site:hover { color: var(--color-primary-hover); }
+.admin-donut > div { background: var(--admin-panel); }
+.admin-donut span { color: var(--admin-muted); }
+.admin-bars { border-color: var(--admin-line); }
+.admin-form-message.success { color: var(--color-success); }
+
+:root[data-theme='dark'] .admin-shell {
+  color-scheme: dark;
+}
+:root[data-theme='dark'] .admin-stat-icon.blue { background: #293247; color: #9bb5f1; }
+:root[data-theme='dark'] .admin-stat-icon.gold { background: #393020; color: #e0c27e; }
+:root[data-theme='dark'] .admin-stat-icon.red { background: #3b2927; color: #ee9d91; }
+:root[data-theme='dark'] .admin-stat-icon.green { background: #26352c; color: #9bd1af; }
+:root[data-theme='dark'] .admin-risk-score.low,
+:root[data-theme='dark'] .admin-status.complete { background: #26372d; color: #a8d8b4; }
+:root[data-theme='dark'] .admin-risk-score.medium,
+:root[data-theme='dark'] .admin-status.review { background: #3b3222; color: #e4c47d; }
+:root[data-theme='dark'] .admin-risk-score.high { background: #3b2927; color: #f0a69b; }
+
 @media (max-width: 1180px) {
   .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-insights { grid-template-columns: minmax(0, 1fr); }
