@@ -65,7 +65,7 @@ function AdminIcon({ name }) {
 }
 
 function AdminPage() {
-  const { language } = useLanguage()
+  const { language, theme, setTheme } = useLanguage()
   const location = useLocation()
   const en = language === 'en'
   const section = location.pathname.split('/')[2] || 'overview'
@@ -212,6 +212,16 @@ function AdminPage() {
             <kbd>Ctrl K</kbd>
           </label>
           <span className="admin-demo-badge">{en ? 'Demo data' : 'بيانات تجريبية'}</span>
+          <button
+            type="button"
+            className="admin-theme-toggle"
+            onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+            aria-label={theme === 'dark' ? (en ? 'Switch to light mode' : 'التبديل للوضع الفاتح') : (en ? 'Switch to dark mode' : 'التبديل للوضع الداكن')}
+            title={theme === 'dark' ? (en ? 'Light mode' : 'الوضع الفاتح') : (en ? 'Dark mode' : 'الوضع الداكن')}
+          >
+            <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
+            {theme === 'dark' ? (en ? 'Light mode' : 'الوضع الفاتح') : (en ? 'Dark mode' : 'الوضع الداكن')}
+          </button>
           <Link className="admin-view-site" to="/dashboard">{en ? 'Back to platform' : 'العودة للمنصة'} <span aria-hidden="true">↗</span></Link>
         </header>
 
