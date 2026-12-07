@@ -639,7 +639,7 @@ button.is-loading::before {
 
 /* Shared page content width */
 :root {
-  --page-content-max-width: 760px;
+  --page-content-max-width: 640px;
   --page-horizontal-gutter: clamp(16px, 2.5vw, 28px);
 }
 
@@ -683,13 +683,13 @@ button.is-loading::before {
 
 :is(.login-screen, .forgot-screen, .verify-screen, .reset-screen) .app-container > :is(.field, .btn, .alert, .auth-success-message) {
   width: 100%;
-  max-width: 620px;
+  max-width: 500px;
   align-self: center;
 }
 
 .register-form {
   width: 100%;
-  max-width: 640px;
+  max-width: 520px;
   margin-inline: auto;
 }
 
