@@ -676,3 +676,22 @@ button.is-loading::before {
     box-sizing: border-box;
   }
 }
+
+ :is(
+  button:not(.contract-type-option):not(.language-option):not(.theme-switch):not(.password-visibility-toggle):not(.conversation-menu-button):not(.app-toast-close):not(.back-btn):not(.conversation-menu button),
+  a.btn,
+  a.contract-primary-btn,
+  a.contract-secondary-btn,
+  a.welcome-btn
+) {
+  display: inline-flex !important;
+  width: fit-content !important;
+  max-width: 100%;
+  min-height: 44px;
+  height: auto;
+  align-items: center;
+  justify-content: center;
+  margin-inline: auto;
+  padding: 10px 22px;
+  box-sizing: border-box;
+}
