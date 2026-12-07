@@ -88,6 +88,10 @@ function HistoryPage() {
   const rows = en
     ? [{ id: 1, title: 'Apartment lease', status: 'Analyzed', risk: '20/100' }, { id: 2, title: 'Property lease', status: 'Analyzed', risk: '45/100' }]
     : arabicRows
+  const analyzedCount = rows.filter((row) => row.status === (en ? 'Analyzed' : 'تم التحليل')).length
+  const averageRisk = rows.length
+    ? Math.round(rows.reduce((total, row) => total + Number.parseInt(row.risk, 10), 0) / rows.length)
+    : 0
   const filteredRows = rows.filter((row) => {
     const matchesSearch = `${row.title} ${row.status}`.toLowerCase().includes(search.trim().toLowerCase())
     const riskScore = Number.parseInt(row.risk, 10)
@@ -106,7 +110,26 @@ function HistoryPage() {
     <div className="history-page" dir={en ? 'ltr' : 'rtl'}>
       <header className="history-header">
         <h1>{en ? 'Contract history' : 'سجل العقود'}</h1>
+        <p className="history-subtitle">
+          {en ? 'Review your analyzed contracts and their risk levels.' : 'راجعي العقود التي حللتيها ومستوى الخطورة لكل عقد.'}
+        </p>
       </header>
+
+      <section className="history-overview" aria-label={en ? 'History summary' : 'ملخص سجل العقود'}>
+        <article className="history-stat-card">
+          <span>{en ? 'Total contracts' : 'إجمالي العقود'}</span>
+          <strong>{rows.length}</strong>
+        </article>
+        <article className="history-stat-card">
+          <span>{en ? 'Analyzed' : 'تم تحليلها'}</span>
+          <strong>{analyzedCount}</strong>
+        </article>
+        <article className="history-stat-card">
+          <span>{en ? 'Average risk' : 'متوسط الخطورة'}</span>
+          <strong>{averageRisk}<small>/100</small></strong>
+        </article>
+      </section>
+
       <div className="history-tools">
         <label className="history-search">
           <span className="sr-only">{en ? 'Search contracts' : 'ابحثي في العقود'}</span>
