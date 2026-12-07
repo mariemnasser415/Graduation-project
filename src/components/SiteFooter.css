@@ -1,6 +1,6 @@
 .site-footer {
   width: 100%;
-  padding: 24px clamp(18px, 5vw, 48px);
+  padding: 18px 20px;
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-muted);
@@ -9,31 +9,24 @@
 .site-footer-inner {
   display: flex;
   max-width: 1100px;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 20px;
+  justify-content: center;
+  gap: 10px;
   margin: 0 auto;
 }
 
 .site-footer-brand {
   color: var(--color-primary);
-  font-size: 16px;
+  font-size: 14px;
   letter-spacing: .02em;
 }
 
-.site-footer p,
 .site-footer-inner > span {
-  font-size: 13px;
+  font-size: 12px;
 }
 
 @media (max-width: 560px) {
-  .site-footer-inner {
-    justify-content: center;
-    text-align: center;
-  }
-
-  .site-footer-inner > span {
-    width: 100%;
+  .site-footer {
+    padding: 16px 12px;
   }
 }

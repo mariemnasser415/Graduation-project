@@ -260,24 +260,24 @@ button:not(:disabled):hover::after {
 /* Dark theme */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-primary: #d8b66d;
-  --color-primary-hover: #edcc83;
-  --color-background: #141619;
-  --color-surface: #202328;
-  --color-text: #f1ede5;
-  --color-text-muted: #b3ab9e;
-  --color-border: #3b3e43;
-  --color-accent: #d8b66d;
-  --color-success: #81c99a;
-  --color-warning: #d9ac59;
-  --color-error: #ff938a;
-  --bg: #141619;
-  --white: #202328;
-  --text: #f1ede5;
-  --muted: #b3ab9e;
-  --brand: #a9823f;
-  --line: #3b3e43;
-  --error: #ff938a;
+  --color-primary: #d8b977;
+  --color-primary-hover: #ead092;
+  --color-background: #191814;
+  --color-surface: #24221d;
+  --color-text: #f4efe5;
+  --color-text-muted: #c2b9a8;
+  --color-border: #454137;
+  --color-accent: #d8b977;
+  --color-success: #9ac6a0;
+  --color-warning: #e0bc71;
+  --color-error: #e99a8e;
+  --bg: #191814;
+  --white: #24221d;
+  --text: #f4efe5;
+  --muted: #c2b9a8;
+  --brand: #bd9850;
+  --line: #454137;
+  --error: #e99a8e;
 }
 
 :root[data-theme='dark'] body {
@@ -295,6 +295,19 @@ button:not(:disabled):hover::after {
   .contract-created-page
 ) {
   background-color: var(--color-background) !important;
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] :is(
+  .app-page,
+  .welcome-page,
+  .register-page,
+  .contract-upload-page,
+  .analysis-results,
+  .contract-preview-page,
+  .contract-created-page,
+  .layout
+) :is(h1, h2, h3, h4, p, label, span, strong, small, legend, th, td) {
   color: var(--color-text);
 }
 
@@ -332,16 +345,41 @@ button:not(:disabled):hover::after {
   select
 ) {
   border-color: var(--color-border);
-  background-color: #191c20;
+  background-color: #1d1b17;
   color: var(--color-text);
 }
 
 :root[data-theme='dark'] :is(
+  .muted,
+  .app-subtitle,
+  .sidebar-tagline,
+  .field-error,
+  .profile-email,
+  .profile-details span,
+  .summary-facts span,
+  .results-eyebrow,
+  .results-header > p:last-child,
+  .results-file-name span,
+  .results-card-heading > span,
+  .summary-text,
+  .risk-item p,
+  .clause-content p,
+  .reference-item p,
+  .site-footer
+) {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] :is(
+  .app-title,
+  .register-title,
   .profile-identity h2,
+  .profile-screen .app-title,
   .profile-details strong,
-  .profile-stat strong,
   .dashboard-stat strong,
   .summary-facts strong,
+  .results-header h1,
+  .results-card-heading h2,
   .clause-item h3,
   .reference-item h3,
   .risk-item h3
@@ -365,7 +403,7 @@ button:not(:disabled):hover::after {
 
 :root[data-theme='dark'] .layout {
   background-color: var(--color-background) !important;
-  background-image: radial-gradient(circle at 86% 10%, rgb(216 182 109 / 7%), transparent 30%) !important;
+  background-image: radial-gradient(circle at 86% 10%, rgb(216 185 119 / 5%), transparent 30%) !important;
 }
 
 :root[data-theme='dark'] .sidebar {
@@ -393,8 +431,17 @@ button:not(:disabled):hover::after {
 
 :root[data-theme='dark'] .language-option.is-selected,
 :root[data-theme='dark'] button.language-option:hover:not(:disabled) {
-  background: #34302a;
-  color: #e4c77e;
+  background: #383329;
+  color: #edcf8b;
+}
+
+:root[data-theme='dark'] .theme-switch {
+  border-color: #6b5834;
+  background: #72592d;
+}
+
+:root[data-theme='dark'] .theme-switch[aria-checked='true'] {
+  background: #806737;
 }
 
 :root[data-theme='dark'] .risk-item.high {
