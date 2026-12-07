@@ -639,7 +639,7 @@ button.is-loading::before {
 
 /* Shared page content width */
 :root {
-  --page-content-max-width: 900px;
+  --page-content-max-width: 760px;
   --page-horizontal-gutter: clamp(16px, 2.5vw, 28px);
 }
 
@@ -679,6 +679,18 @@ button.is-loading::before {
 .contract-preview-page,
 .contract-created-page {
   padding-inline: var(--page-horizontal-gutter);
+}
+
+:is(.login-screen, .forgot-screen, .verify-screen, .reset-screen) .app-container > :is(.field, .btn, .alert, .auth-success-message) {
+  width: 100%;
+  max-width: 620px;
+  align-self: center;
+}
+
+.register-form {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
 }
 
 :root[data-theme='dark'] .contract-type-option.is-selected {
