@@ -257,6 +257,183 @@ button:not(:disabled):hover::after {
   left: 120%;
 }
 
+/* Dark theme */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary: #d8b66d;
+  --color-primary-hover: #edcc83;
+  --color-background: #141619;
+  --color-surface: #202328;
+  --color-text: #f1ede5;
+  --color-text-muted: #b3ab9e;
+  --color-border: #3b3e43;
+  --color-accent: #d8b66d;
+  --color-success: #81c99a;
+  --color-warning: #d9ac59;
+  --color-error: #ff938a;
+  --bg: #141619;
+  --white: #202328;
+  --text: #f1ede5;
+  --muted: #b3ab9e;
+  --brand: #a9823f;
+  --line: #3b3e43;
+  --error: #ff938a;
+}
+
+:root[data-theme='dark'] body {
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] :is(
+  .app-page,
+  .welcome-page,
+  .register-page,
+  .contract-upload-page,
+  .analysis-results,
+  .contract-preview-page,
+  .contract-created-page
+) {
+  background-color: var(--color-background) !important;
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] :is(
+  .card,
+  .profile-summary,
+  .profile-detail,
+  .profile-details > div,
+  .settings-card,
+  .tenant-form,
+  .tenant-party,
+  .results-card,
+  .results-file,
+  .upload-card,
+  .results-card,
+  .contract-type-option,
+  .clause-item,
+  .reference-item,
+  .risk-item,
+  .dashboard-stat,
+  .action-card,
+  .summary-facts > div,
+  .empty-state
+) {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] :is(
+  .input,
+  .register-input,
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select
+) {
+  border-color: var(--color-border);
+  background-color: #191c20;
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] :is(
+  .profile-identity h2,
+  .profile-details strong,
+  .profile-stat strong,
+  .dashboard-stat strong,
+  .summary-facts strong,
+  .clause-item h3,
+  .reference-item h3,
+  .risk-item h3
+) {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] :is(
+  .profile-email,
+  .profile-details span,
+  .summary-facts span,
+  .results-header > p:last-child,
+  .results-file-name span,
+  .summary-text,
+  .risk-item p,
+  .clause-content p,
+  .reference-item p
+) {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .layout {
+  background-color: var(--color-background) !important;
+  background-image: radial-gradient(circle at 86% 10%, rgb(216 182 109 / 7%), transparent 30%) !important;
+}
+
+:root[data-theme='dark'] .sidebar {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+:root[data-theme='dark'] .profile-screen,
+:root[data-theme='dark'] .analysis-results {
+  --results-bg: var(--color-background);
+  --results-border: var(--color-border);
+  --results-muted: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .profile-summary {
+  background: var(--color-surface);
+}
+
+:root[data-theme='dark'] .language-picker-trigger,
+:root[data-theme='dark'] .language-picker-options {
+  border-color: var(--color-border);
+  background: #202328;
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .language-option.is-selected,
+:root[data-theme='dark'] button.language-option:hover:not(:disabled) {
+  background: #34302a;
+  color: #e4c77e;
+}
+
+:root[data-theme='dark'] .risk-item.high {
+  border-color: rgb(219 111 99 / 38%);
+  background: #302322;
+}
+
+:root[data-theme='dark'] .risk-badge.high,
+:root[data-theme='dark'] .clause-status.high {
+  background: #492d2c;
+  color: #ffc0b8;
+}
+
+:root[data-theme='dark'] .risk-badge.medium,
+:root[data-theme='dark'] .clause-status.medium {
+  background: #453821;
+  color: #f5d38d;
+}
+
+:root[data-theme='dark'] .risk-label.high {
+  background: #492d2c;
+  color: #ffc0b8;
+}
+
+:root[data-theme='dark'] .risk-label.medium {
+  background: #453821;
+  color: #f5d38d;
+}
+
+:root[data-theme='dark'] .risk-label.low,
+:root[data-theme='dark'] .results-complete {
+  background: #253b2c;
+  color: #a8ddb5;
+}
+
+:root[data-theme='dark'] .score-ring-track {
+  stroke: #3a3d42;
+}
+
 :where(.btn-primary, .upload-analyze-button, .register-btn, .contract-primary-btn, .welcome-btn-primary):not(:disabled) {
   box-shadow: 0 8px 18px rgb(103 73 29 / 16%);
   transition: transform 200ms ease, box-shadow 220ms ease, filter 220ms ease;

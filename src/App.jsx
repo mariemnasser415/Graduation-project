@@ -24,6 +24,7 @@ import ContractClausesPage from './pages/ContractClausesPage'
 import CreatedDonePage from './pages/CreatedDonePage';
 import ContractPreviewPage from './pages/ContractPreviewPage';
 import ToastViewport from './components/ToastViewport'
+import SiteFooter from './components/SiteFooter'
 
 function App() {
   return (
@@ -49,7 +50,7 @@ function App() {
         <Route path="profile/edit" element={<ProfileEditPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="tenant-data" element={<TenantInfoPage />} />
-        <Route path="landlord-data" element={<LandlordInfoPage />} /> {/* ← جديد */}
+        <Route path="landlord-data" element={<LandlordInfoPage />} /> 
         <Route path="contract-type" element={<ContractTypePage />} />
        <Route path="party-info/:step" element={<PartyInfoPage />} />
        <Route path="contract-clauses" element={<ContractClausesPage />} />
@@ -59,6 +60,7 @@ function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <SiteFooter />
     </>
   )
 }

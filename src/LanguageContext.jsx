@@ -5,6 +5,7 @@ const LanguageContext = createContext(null)
 const translations = {
   ar: {
     settings: 'الإعدادات',
+    darkMode: 'الوضع الداكن',
     home: 'الرئيسية',
     contracts: 'سجل العقود',
     assistant: 'المساعد الذكي',
@@ -90,6 +91,7 @@ const translations = {
   },
   en: {
     settings: 'Settings',
+    darkMode: 'Dark mode',
     home: 'Home',
     contracts: 'Contract history',
     assistant: 'AI assistant',
@@ -179,6 +181,9 @@ export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(() => {
     return localStorage.getItem('language') === 'en' ? 'en' : 'ar'
   })
+  const [theme, setTheme] = useState(() => (
+    localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'
+  ))
 
   useEffect(() => {
     localStorage.setItem('language', language)
@@ -187,12 +192,17 @@ export function LanguageProvider({ children }) {
     document.title = language === 'en' ? 'LegalLens | Understand your contracts' : 'LegalLens | افهم عقودك'
   }, [language])
 
+  useEffect(() => {
+    localStorage.setItem('theme', theme)
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+
   function t(key) {
     return translations[language][key] || translations.ar[key] || key
   }
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, theme, setTheme, t }}>
       {children}
     </LanguageContext.Provider>
   )

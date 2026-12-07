@@ -108,7 +108,7 @@ function LanguagePicker({ language, setLanguage, label }) {
 
 function SettingPage() {
   const navigate = useNavigate()
-  const { language, setLanguage, t } = useLanguage()
+  const { language, setLanguage, theme, setTheme, t } = useLanguage()
 
   const settingsLinks = [
     { label: t('editProfile'), to: '/profile/edit' },
@@ -141,6 +141,20 @@ function SettingPage() {
           <div className="settings-row">
             <span>{t('language')}</span>
             <LanguagePicker language={language} setLanguage={setLanguage} label={t('language')} />
+          </div>
+
+          <div className="settings-row">
+            <span>{t('darkMode')}</span>
+            <button
+              type="button"
+              role="switch"
+              className="theme-switch"
+              aria-checked={theme === 'dark'}
+              aria-label={t('darkMode')}
+              onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+            >
+              <span className="theme-switch-thumb" />
+            </button>
           </div>
         </div>
 
