@@ -92,8 +92,7 @@ function MainLayout() {
               ].filter(Boolean).join(' ')}
               aria-label={item.icon === 'bell' && unreadCount > 0
                 ? (en ? `${unreadCount} unread notifications` : `${unreadCount} إشعارات غير مقروءة`)
-                : t(item.key)}
-              title={t(item.key)}
+                : undefined}
             >
               {item.icon === 'user' && profileInitials
                 ? <span className="sidebar-profile-avatar" aria-hidden="true">{profileInitials}</span>
