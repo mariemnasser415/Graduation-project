@@ -34,7 +34,7 @@ function LoginPage() {
     setError('')
 
     try {
-      await authService.login({
+      const loginResult = await authService.login({
         identifier: identifier.trim(),
         password,
         language,
@@ -42,7 +42,8 @@ function LoginPage() {
 
       addNotification(en ? 'Signed in successfully.' : 'تم تسجيل الدخول بنجاح.')
       setSuccess(true)
-      window.setTimeout(() => navigate('/dashboard', { replace: true }), 650)
+      const destination = loginResult.user?.role === 'admin' ? '/admin' : '/dashboard'
+      window.setTimeout(() => navigate(destination, { replace: true }), 650)
     } catch (err) {
       setError(err.message || (en ? 'Could not sign in. Please try again.' : 'تعذر تسجيل الدخول. حاولي مرة أخرى.'))
     } finally {

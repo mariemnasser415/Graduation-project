@@ -2,6 +2,8 @@
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const API_URL = 'http://localhost:5000/api/auth'
+const ADMIN_API_URL = 'http://localhost:5000/api/admin/admins'
+const DEMO_ADMIN_IDENTIFIER = 'legellens1@gmail.com'
 
 const normalizeIdentifier = (identifier) => String(identifier ?? '').trim().toLowerCase()
 
@@ -46,12 +48,13 @@ export const authService = {
         identifier: normalizedIdentifier,
         email: normalizedIdentifier.includes('@') ? normalizedIdentifier : '',
         passwordHash: await hashPassword(password),
+        role: normalizedIdentifier === DEMO_ADMIN_IDENTIFIER ? 'admin' : 'user',
       }
       if (existingIndex === -1) users.push(user)
       else users[existingIndex] = user
       localStorage.setItem('users', JSON.stringify(users))
 
-      const safeUser = { fullName: user.fullName, identifier: user.identifier, email: user.email }
+      const safeUser = { fullName: user.fullName, identifier: user.identifier, email: user.email, role: user.role }
       localStorage.setItem('user', JSON.stringify(safeUser))
       localStorage.setItem('token', 'demo-token')
       return { success: true, user: safeUser, token: 'demo-token' }
@@ -77,9 +80,11 @@ export const authService = {
     if (USE_MOCK) {
       await wait(400)
       const normalizedIdentifier = normalizeIdentifier(identifier)
-      const user = readMockUsers().find(
+      const users = readMockUsers()
+      const userIndex = users.findIndex(
         (savedUser) => normalizeIdentifier(savedUser.identifier) === normalizedIdentifier,
       )
+      const user = users[userIndex]
       const passwordHash = await hashPassword(password)
 
       if (!user?.passwordHash || user.passwordHash !== passwordHash) {
@@ -88,7 +93,12 @@ export const authService = {
           : 'البريد الإلكتروني أو كلمة السر غير صحيحة، أو الحساب غير مسجل.')
       }
 
-      const safeUser = { fullName: user.fullName, identifier: user.identifier, email: user.email || '' }
+      const role = normalizedIdentifier === DEMO_ADMIN_IDENTIFIER ? 'admin' : (user.role || 'user')
+      if (user.role !== role) {
+        users[userIndex] = { ...user, role }
+        localStorage.setItem('users', JSON.stringify(users))
+      }
+      const safeUser = { fullName: user.fullName, identifier: user.identifier, email: user.email || '', role }
       localStorage.setItem('user', JSON.stringify(safeUser))
       localStorage.setItem('token', 'demo-token')
       return { success: true, user: safeUser, token: 'demo-token' }
@@ -108,6 +118,45 @@ export const authService = {
     if (data.user) localStorage.setItem('user', JSON.stringify(data.user))
     if (data.token) localStorage.setItem('token', data.token)
     return data
+  },
+
+  async createAdmin({ fullName, identifier, password, language = 'ar' }) {
+    if (!USE_MOCK) {
+      const res = await fetch(ADMIN_API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+        },
+        body: JSON.stringify({ fullName, email: identifier, password, role: 'admin' }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.message || (language === 'en' ? 'Could not create admin account.' : 'تعذر إنشاء حساب الأدمن.'))
+      return data
+    }
+
+    await wait(250)
+    const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
+    if (!currentUser || currentUser.role !== 'admin') {
+      throw new Error(language === 'en' ? 'Only an admin can create another admin.' : 'لا يمكن إضافة أدمن إلا من حساب أدمن.')
+    }
+
+    const normalizedIdentifier = normalizeIdentifier(identifier)
+    const users = readMockUsers()
+    if (users.some((user) => normalizeIdentifier(user.identifier) === normalizedIdentifier)) {
+      throw new Error(language === 'en' ? 'This email is already registered.' : 'هذا البريد الإلكتروني مسجل بالفعل.')
+    }
+
+    const user = {
+      fullName: String(fullName ?? '').trim(),
+      identifier: normalizedIdentifier,
+      email: normalizedIdentifier,
+      passwordHash: await hashPassword(password),
+      role: 'admin',
+    }
+    users.push(user)
+    localStorage.setItem('users', JSON.stringify(users))
+    return { success: true, user: { fullName: user.fullName, identifier: user.identifier, email: user.email, role: user.role } }
   },
 
 

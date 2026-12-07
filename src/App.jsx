@@ -23,6 +23,7 @@ import PartyInfoPage from './pages/PartyInfoPage'
 import ContractClausesPage from './pages/ContractClausesPage'
 import CreatedDonePage from './pages/CreatedDonePage';
 import ContractPreviewPage from './pages/ContractPreviewPage';
+import { AdminRoute } from './pages/AdminPage'
 import ToastViewport from './components/ToastViewport'
 
 function App() {
@@ -36,6 +37,7 @@ function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/verify-code" element={<VerifyCodePage />} />
+      <Route path="/admin" element={<AdminRoute />} />
 
       <Route element={<MainLayout />}>
         <Route path="dashboard" element={<DashboardPage />} />

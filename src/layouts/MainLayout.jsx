@@ -6,6 +6,7 @@ import './MainLayout.css'
 
 const navigation = [
   { to: '/dashboard', key: 'home', icon: 'home', end: true },
+  { to: '/admin', key: 'admin', icon: 'admin' },
   { to: '/history', key: 'contracts', icon: 'file' },
   { to: '/chat', key: 'assistant', icon: 'chat' },
   { to: '/profile', key: 'profile', icon: 'user' },
@@ -21,7 +22,7 @@ function NavigationIcon({ name }) {
     chat: <><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-4-.9L4 20l1.2-3.2A7 7 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z" /></>,
     user: <><circle cx="12" cy="8" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></>,
     bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" /><path d="M10 21h4" /></>,
-    settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z" /></>,
+    admin: <><path d="M12 3 4.5 6v5.5c0 4.8 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.7 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></>,
   }
   return <svg {...shared}>{paths[name]}</svg>
 }
@@ -36,12 +37,23 @@ function getProfileInitials() {
   }
 }
 
+function hasAdminRole() {
+  try {
+    const user = JSON.parse(localStorage.getItem('user') || 'null')
+    return Boolean(user && (user.role === 'admin' || user.isAdmin === true))
+  } catch {
+    return false
+  }
+}
+
 function MainLayout() {
   const { t, language } = useLanguage()
   const en = language === 'en'
   const [newNotification, setNewNotification] = useState(false)
   const [unreadCount, setUnreadCount] = useState(getUnreadNotificationCount)
   const [profileInitials, setProfileInitials] = useState(getProfileInitials)
+  const [isAdmin] = useState(hasAdminRole)
+  const visibleNavigation = isAdmin ? navigation : navigation.filter((item) => item.key !== 'admin')
 
   useEffect(() => {
     let timeoutId
@@ -81,7 +93,7 @@ function MainLayout() {
 
 
         <nav className="sidebar-nav">
-          {navigation.map((item) => (
+          {visibleNavigation.map((item) => (
             <NavLink
               key={item.key}
               to={item.to}

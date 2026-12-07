@@ -5,6 +5,7 @@ const LanguageContext = createContext(null)
 const translations = {
   ar: {
     settings: 'الإعدادات',
+    admin: 'لوحة الأدمن',
     darkMode: 'الوضع الداكن',
     home: 'الرئيسية',
     contracts: 'سجل العقود',
@@ -91,6 +92,7 @@ const translations = {
   },
   en: {
     settings: 'Settings',
+    admin: 'Admin dashboard',
     darkMode: 'Dark mode',
     home: 'Home',
     contracts: 'Contract history',
